@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>벼림 — 나만의 검</title>
+<meta name="claude:search" content="쇳덩이로 나만의 검을 만드는 대장간 게임. 금형 조각 고르기, 조절점 끌기, 손으로 대충 그리면 다듬어 주는 그리기(톱니 날도 가능), 달군 쇠 망치질로 모양을 잡고, 모양에 따라 베기·찌르기·내구가 바뀐다. 검마다 냥 단위 감정가와 고철부터 전설의 검까지 등급이 붙고, 초대박·대박·중박·개망함·파괴로 갈리는 최대 10번 강화(드물게 불·얼음·번개·빛·독 원소 속성) 뒤 내가 만든 검을 휘두르는 사람이 지역별 몬스터와 싸우는 모습을 그림으로 보여 준다. 우두머리를 잡을수록 검의 강화 기회가 늘고, 금 간 검은 다시 벼려 고친다. 상점에서 검을 팔아 쇳덩이·강철·고탄소강·운철·신철 같은 더 좋은 재료를 산다.">
+<style>
+:root{--bg:#1b1613;--panel:#26201b;--line:#3d332b;--txt:#efe4d6;--dim:#a8998a;--fire:#ff8a3d;--good:#7fd17f;--bad:#ff6b6b;--steel:#cfd8e3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"맑은 고딕","Malgun Gothic",sans-serif;font-size:15px}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{margin:0;font-size:22px;color:var(--fire)}
+.res{color:var(--dim)}.res b{color:var(--txt)}
+nav{display:flex;gap:6px;margin-left:auto}
+button{background:#3a2f27;color:var(--txt);border:1px solid #5a4a3c;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+button:hover:not(:disabled){background:#4a3c31}
+button:disabled{opacity:.4;cursor:default}
+button.on{background:var(--fire);color:#1b1613;border-color:var(--fire);font-weight:bold}
+button.big{font-size:17px;padding:10px 20px}
+main{padding:14px 18px;max-width:1150px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.col{flex:1;min-width:260px}
+h2{margin:0 0 10px;font-size:17px;color:var(--fire)}
+.dim{color:var(--dim);font-size:13px}
+canvas#grind{width:100%;background:radial-gradient(ellipse at center,#30261f,#171210);border-radius:10px;touch-action:none;cursor:none;display:block}
+.stat{display:flex;align-items:center;gap:8px;margin:5px 0}
+.stat span:first-child{width:86px;color:var(--dim)}
+.bar{flex:1;height:12px;background:#120e0c;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--fire)}
+.stat em{width:52px;text-align:right;font-style:normal}
+.warn{color:var(--bad);font-size:13px;margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{background:#1f1915;border:1px solid var(--line);border-radius:10px;padding:10px}
+.card.sel{border-color:var(--fire)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:#3a2f27;margin:2px 2px 0 0}
+.tag.all{background:#27412a;color:var(--good)}.tag.sit{background:#43302a;color:#ffb27a}
+.log{background:#120e0c;border-radius:8px;padding:8px;height:170px;overflow:auto;font-size:13px;line-height:1.55}
+.log .g{color:var(--good)}.log .b{color:var(--bad)}.log .f{color:var(--fire)}
+.hpbox{display:flex;gap:14px;margin:8px 0}
+.hpbox>div{flex:1}
+.mini{font-size:13px;color:var(--dim)}
+.rate{font-size:28px;font-weight:bold;color:var(--fire)}
+#story{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 60%,#3a1c0c,#0b0706 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:30px;text-align:center}
+#story .sl{font:500 26px/1.7 "맑은 고딕",sans-serif;color:#f3e3c8;max-width:760px;min-height:140px;white-space:pre-line;text-shadow:0 2px 8px #000}
+#story .sl b{color:#ff9a3c}
+#story .sn{margin-top:26px;color:#a08870;font-size:15px;animation:blink 1.4s infinite}
+#story .emb{font-size:64px;margin-bottom:18px;filter:drop-shadow(0 0 18px #ff7a1a)}
+@keyframes blink{50%{opacity:.3}}
+#fxl{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.mpop{position:fixed;font:900 44px/1 "맑은 고딕",sans-serif;white-space:nowrap;-webkit-text-stroke:2px #3a2200;text-shadow:0 4px 0 #2a1800,0 0 18px rgba(255,200,0,.9)}
+.coin{position:fixed;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbd0,#ffc531 50%,#a8700a);box-shadow:0 0 8px #ffd75e;border:1px solid #8a5a00}
+#rGold{display:inline-block}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚒ 벼림</h1>
+  <div class="res"><b id="rGold" style="color:#ffd75e">0</b>냥 · 재료: <b id="rMat">없음</b> · 무늬강 <b id="rPat">0</b> · 들고 있는 검: <b id="rCur">없음</b></div>
+  <nav>
+    <button data-tab="forge" class="on">대장간</button>
+    <button data-tab="enh">강화</button>
+    <button data-tab="bag">보관함</button>
+    <button data-tab="adv">모험</button>
+    <button data-tab="shop">상점</button>
+    <button id="replay" title="처음 이야기 다시 보기">📜</button>
+    <button id="mute" title="소리 켜고 끄기">소리 켜짐</button>
+  </nav>
+</header>
+<div id="fxl"></div>
+<main>
+  <!-- 대장간 -->
+  <section id="tab-forge"></section>
+  <!-- 강화 -->
+  <section id="tab-enh" hidden></section>
+  <!-- 보관함 -->
+  <section id="tab-bag" hidden></section>
+  <!-- 모험 -->
+  <section id="tab-adv" hidden></section>
+  <section id="tab-shop" hidden></section>
+</main>
+
+<script>
+/* ================= 핵심 규칙 (화면과 상관없음) ================= */
+const N = 120, W0 = 22, MINW = 1.2;          // 칸 수를 늘려 톱니도 또렷하게
+const TIPN = Math.round(N/12), MIDN = Math.round(N*7/60);
+const ELEMS = {
+  fire:   {n:'불',   e:'🔥', col:'#ff6a2a', rgb:'255,106,42',  d:'얼음에 피해 2.5배, 짐승·슬라임은 불에 타서 계속 피해 / 늪에선 김이 나서 녹 2배'},
+  ice:    {n:'얼음', e:'❄️', col:'#7fd8ff', rgb:'127,216,255', d:'맞은 적이 느려짐 (공격 속도 −35%) / 얼음 골렘에겐 피해 절반'},
+  bolt:   {n:'번개', e:'⚡', col:'#ffe95a', rgb:'255,233,90',  d:'갑옷(쇠)에 피해 1.8배, 가끔 연속 공격 / 늪(물)에선 나도 찌릿'},
+  holy:   {n:'빛',   e:'✨', col:'#fff3b8', rgb:'255,243,184', d:'유령에게 피해 3배 (은 없어도 됨) / 다른 곳에선 그냥 반짝임'},
+  poison: {n:'독',   e:'☠️', col:'#8dff6a', rgb:'141,255,106', d:'짐승·슬라임에 지속 독 피해 / 유령·골렘·기사에겐 소용없음'},
+};
+
+const GUIDES = {
+  sharp:   {n:'날카롭게 (찌르개)', hint:'날 전체를 얇게, 끝은 바늘처럼 → 찌르기·속도 ↑ / 내구 ↓, 잘 박히고 끝이 잘 부러짐',
+            f:t => 1.6 + 7.5*Math.pow(1-t, 0.7)},
+  balance: {n:'균형 (장검)', hint:'적당한 폭, 끝만 뾰족하게 → 모든 게 무난함',
+            f:t => t < 0.72 ? 13 : 13 - 11*((t-0.72)/0.28)},
+  heavy:   {n:'묵직하게 (대검)', hint:'폭은 거의 그대로 두고 날만 세우기 → 베기·내구 ↑ / 느리고 찌르기 약함',
+            f:t => t < 0.85 ? 20 : 20 - 12*((t-0.85)/0.15)},
+  chop:    {n:'넓적하게 (끝이 넓은 칼)', hint:'끝으로 갈수록 넓게 → 베기 강함 / 무게가 앞으로 쏠려 느림',
+            f:t => t < 0.9 ? 9 + 12*t/0.9 : 21 - 9*((t-0.9)/0.1)},
+};
+
+const METHODS = {
+  press:    {n:'프레스 (분말야금)', cost:{iron:1}, tough:0.78, edge:0.9, tool:'조각 고르기 · 조절점 끌기',
+             d:'금형을 조립하거나 설계해서 한 번에 찍어냄. 정확하고 빠르지만 속에 작은 빈틈이 있어 약함.'},
+  cast:     {n:'주조 (모래틀)', cost:{iron:1}, tough:0.7, edge:0.85, tool:'모래틀에 그리기',
+             d:'모래틀에 그린 모양대로 쇳물을 부음. 가장 자유롭고 쉽지만 무르고, 선이 삐뚤면 기포가 생김.'},
+  forge:    {n:'전통 단조', cost:{iron:2}, tough:1.3, edge:1.0, ego:true, tool:'망치질',
+             d:'달군 쇠를 망치로 두드려 모양을 잡음. 느리지만 아주 질기고, 자아가 반드시 깃듦.'},
+  damascus: {n:'다마스쿠스 (물결무늬)', cost:{iron:1, pat:1}, tough:1.15, edge:1.0, tool:'접기 + 망치질',
+             d:'여러 번 접어 두드린 물결무늬 강철. 접는 횟수에 따라 날 품질이 크게 달라짐.'},
+};
+const PARTS = {
+  tip:  {needle:['바늘',.3], point:['뾰족',.22], round:['둥근',.12], broad:['넓적',.1]},
+  body: {thin:['가늘게',t=>8], mid:['보통',t=>13], wide:['넓게',t=>19], flare:['끝이 넓어짐',t=>9+9*t]},
+  len:  {short:['짧게',45], mid:['보통',60], long:['길게',75]},
+};
+function partsShape(p){
+  const body = PARTS.body[p.body][1], z = PARTS.tip[p.tip][1], st = 1 - z;
+  const w = Array.from({length:N}, (_,i) => {
+    const t = i/(N-1); if (t < st) return body(t);
+    const b = body(st), u = clamp((t-st)/z, 0, 1);
+    if (p.tip === 'needle') return 1.4 + (b-1.4)*Math.pow(1-u,1.8);
+    if (p.tip === 'point') return 2.2 + (b-2.2)*(1-u);
+    if (p.tip === 'round') return Math.max(1.5, b*Math.sqrt(Math.max(0,1-u*u)));
+    return u < 0.7 ? b*1.15 : b*0.7;
+  });
+  return {w, len: PARTS.len[p.len][1]};
+}
+const PT_T = [0, 0.2, 0.4, 0.6, 0.8, 0.93, 1];
+function pointsShape(pts){
+  return Array.from({length:N}, (_,i) => {
+    const t = i/(N-1); let k = 0; while (k < PT_T.length-2 && t > PT_T[k+1]) k++;
+    const u = (t-PT_T[k])/(PT_T[k+1]-PT_T[k]), c = (1-Math.cos(u*Math.PI))/2;
+    return pts[k] + (pts[k+1]-pts[k])*c;
+  });
+}
+const FOLD_Q = n => n <= 6 ? 1 + 0.07*n : Math.max(0.9, 1.42 - 0.12*(n-6));
+
+const OPTS = {
+  tough:  {n:'질김',        all:true,  w:12, d:'내구 +15%, 끝 부러짐 줄어듦'},
+  smooth: {n:'매끈한 표면', all:true,  w:12, d:'찌른 뒤 잘 빠짐 (박힘 −30%)'},
+  edge:   {n:'날 세움',     all:true,  w:12, d:'베기 +15% / 내구 −4%'},
+  fuller: {n:'피홈',        all:true,  w:9,  d:'잘 빠지고(박힘 −20%) 조금 빨라짐 / 내구 −5%'},
+  heavy:  {n:'무거운 추',   all:false, w:9,  d:'위력 +25%, 속도 −15% → 갑옷·얼음에 강함 / 빠른 적에게 헛손질'},
+  light:  {n:'구멍 뚫기',   all:false, w:9,  d:'속도 +20%, 위력 −10% → 빠른 적에 강함 / 갑옷엔 튕겨남'},
+  rust:   {n:'녹 방지',     all:false, w:9,  d:'늪에서 녹슬지 않음 / 다른 곳에선 아무 효과 없음'},
+  saw:    {n:'톱니 날',     all:false, w:8,  d:'짐승 베기 +50% / 갑옷·얼음엔 걸려서 잘 박힘'},
+  silver: {n:'은 입힘',     all:false, w:7,  d:'유령을 벨 수 있음 / 은이 물러서 내구 −8%'},
+  heat:   {n:'열 품음',     all:false, w:7,  d:'얼음에 피해 2배 / 늪에선 김이 나서 녹 2배'},
+  barb:   {n:'미늘 (갈고리)', all:false, w:6, d:'짐승을 찌르면 계속 피를 흘림 / 대신 훨씬 잘 박힘'},
+};
+const RATES = [95, 90, 82, 74, 65, 56, 47, 38, 30, 22];
+const MATS = { // tough·edge: 성능 배율, luck: 초대박 배율, val: 감정가 배율, price: 상점 가격(냥)
+  iron:   {n:'쇳덩이',   price:30000,   tough:1,    edge:1,    luck:1,   val:1,  ego:1,   rgb:'160,170,180', d:'평범한 쇠. 연습용으로 딱.'},
+  steel:  {n:'좋은 강철', price:100000,  tough:1.25, edge:1.1,  luck:1.1, val:2,  ego:1.3, rgb:'200,225,245', d:'불순물이 적어 질기다.'},
+  carbon: {n:'고탄소강', price:280000,  tough:1.15, edge:1.35, luck:1.2, val:4,  ego:1.3, rgb:'150,200,255', d:'날이 아주 잘 선다. 대신 조금 덜 질기다.'},
+  meteor: {n:'운철',     price:800000,  tough:1.45, edge:1.35, luck:1.5, val:9,  ego:2,   rgb:'190,150,255', d:'하늘에서 떨어진 쇠. 초대박이 잘 터진다.'},
+  star:   {n:'신철',     price:3300000, tough:1.8,  edge:1.6,  luck:2,   val:20, ego:3,   rgb:'255,215,110', d:'전설 속의 쇠. 무엇을 만들어도 귀하다.'},
+};
+const PAT_PRICE = 150000, SELL_RATE = 0.8;
+const STAGE_GOLD = [10000, 25000, 45000, 70000, 100000, 150000, 220000, 330000, 500000, 800000, 1200000, 1800000, 2700000, 4000000, 6000000];
+
+const STAGES = [
+  {n:'들판', d:'끈적한 슬라임. 찌르면 잘 박힘.', mon:{n:'슬라임', e:'🟢', hp:30, atk:5, spd:0.7, hard:0.5, sticky:true}, boss:'왕슬라임'},
+  {n:'숲', d:'재빠른 늑대. 느린 검은 헛손질.', mon:{n:'늑대', e:'🐺', hp:42, atk:7, spd:1.0, hard:0.8, beast:true, fast:0.5}, boss:'우두머리 늑대'},
+  {n:'늪', d:'물 때문에 검이 계속 녹슴.', mon:{n:'늪 도마뱀', e:'🦎', hp:60, atk:8, spd:0.8, hard:1.0, beast:true}, swamp:true, boss:'늪의 주인'},
+  {n:'성터', d:'갑옷 기사. 베기는 튕기고 찌르기가 통함.', mon:{n:'녹슨 기사', e:'🛡️', hp:65, atk:8, spd:0.7, hard:1.5, armor:true}, boss:'기사단장'},
+  {n:'무덤', d:'유령. 보통 검은 그냥 통과함.', mon:{n:'유령', e:'👻', hp:55, atk:10, spd:0.9, hard:0.3, ghost:true, fast:0.3}, boss:'원혼'},
+  {n:'설산', d:'얼음 골렘. 아주 단단해서 검이 빨리 상함.', mon:{n:'얼음 골렘', e:'🧊', hp:110, atk:11, spd:0.6, hard:2.0, ice:true}, boss:'빙하 거인'},
+  {n:'사막', d:'모래 전갈. 껍질이 베기를 막고 독침을 쏨. 모래가 날을 갉아먹음 (매끈한 표면이면 덜함).',
+   mon:{n:'모래 전갈', e:'🦂', hp:160, atk:12, spd:0.8, hard:1.5, beast:true, shell:true, venom:true}, desert:true, boss:'사막 여왕전갈'},
+  {n:'화산', d:'용암 정령. 몸이 뜨거워 검이 계속 녹음 (열 품음이면 견딤). 얼음 속성이 아주 잘 통함.',
+   mon:{n:'용암 정령', e:'🌋', hp:170, atk:14, spd:0.75, hard:1.7, lava:true}, lava:true, boss:'불꽃 거인'},
+  {n:'하늘섬', d:'그리핀. 아주 빨라서 무겁고 느린 검은 거의 못 맞힘. 날아다녀서 검이 박히지 않음.',
+   mon:{n:'그리핀', e:'🦅', hp:150, atk:15, spd:1.1, hard:0.9, beast:true, fast:0.65, fly:true}, sky:true, boss:'폭풍 그리핀'},
+  {n:'용의 둥지', d:'용. 비늘이 갑옷처럼 단단하고, 가끔 불을 뿜어 크게 다침. 모든 걸 갖춘 검만 살아남음.',
+   mon:{n:'새끼 용', e:'🐉', hp:210, atk:14, spd:0.7, hard:2.2, armor:true, breath:true}, boss:'고룡'},
+  {n:'무너진 왕도', d:'저주받은 흑기사. 갑옷에 상처가 계속 아묾. 빨리 베거나 불·빛 속성으로 막아야 함.',
+   mon:{n:'흑기사', e:'⚔️', hp:500, atk:13, spd:0.8, hard:2.2, armor:true, regen:35}, boss:'망국의 왕'},
+  {n:'심해 동굴', d:'크라켄. 촉수가 끈적해서 찌르면 박히고, 바닷물에 검이 녹슮 (녹 방지가 필요).',
+   mon:{n:'크라켄 촉수', e:'🐙', hp:900, atk:13, spd:0.9, hard:1.2, beast:true, sticky:true}, swamp:true, sea:true, boss:'크라켄'},
+  {n:'수정 협곡', d:'수정 골렘. 너무 단단해서 베기가 반만 들어가고, 얇은 검은 금방 상함. 무거운 추·번개가 통함.',
+   mon:{n:'수정 골렘', e:'💎', hp:1100, atk:16, spd:0.6, hard:3.0, crystal:true}, boss:'수정 여왕'},
+  {n:'그림자 숲', d:'그림자 짐승. 유령처럼 보통 검은 통과하고, 아주 빠름. 은·빛 속성 + 빠른 검이 필요.',
+   mon:{n:'그림자 짐승', e:'🌑', hp:500, atk:11, spd:1.2, hard:0.6, ghost:true, beast:true, fast:0.6}, boss:'그림자 왕'},
+  {n:'혼돈의 심장', d:'세상을 흉폭하게 만든 혼돈의 군주. 몇 초마다 갑옷과 유령 모습을 바꾸고, 불을 뿜고, 상처가 아묾.',
+   mon:{n:'혼돈의 사도', e:'👁️', hp:800, atk:13, spd:0.8, hard:2.4, chaos:true, armor:true, breath:true, regen:20}, boss:'혼돈의 군주'},
+];
+const STAGE_MAT = [null, null, null, null, null, null, ['steel',1], ['carbon',1], ['meteor',1], ['meteor',2], ['meteor',3], ['star',1], ['star',1], ['star',2], ['star',3]]; // 돌파 보너스 재료
+const PER_STAGE = 4; // 졸개 3 + 우두머리 1
+const PLAYER_HP = 120;
+
+/* 자아: 만들 때 방식·재료에 따른 확률로 깃들고, 성격은 검 모양이 정함. 8마리 잡을 때마다 깨어남(최대 5단계) */
+const EGO_P = {press:0.05, cast:0.15, forge:1, damascus:0.6};
+const EGO_KINDS = {
+  savage:  {n:'사나운',       e:'🐺', col:'#e0a050', why:'톱니가 있는 검',          eff:'베기 +6%, 짐승에게 +10% (단계마다)', cut:.06, all:.02,
+            lines:['크르르… 물어뜯고 싶다.','이빨이 근질거려.','짐승 냄새가 난다! 가자!','찢어라! 찢어!','나는 검이 아니다. 송곳니다.']},
+  fickle:  {n:'변덕스러운',   e:'🎭', col:'#ff7ae0', why:'위아래가 다른 괴상한 검',  eff:'강화할 때마다 기분 따라 성공 확률 ±(단계×5)%', all:.02,
+            lines:['오늘은… 기분이 좋을지도?','흥, 내 맘이야.','어제는 싫었는데 오늘은 괜찮네.','망치질? 해 봐. 결과는 모르지만.','변덕도 실력이야, 주인.']},
+  pierce:  {n:'꿰뚫는',       e:'🎯', col:'#7fd8ff', why:'끝이 바늘처럼 가는 검',     eff:'찌르기 +12% (단계마다)', thr:.12, all:.02,
+            lines:['한 점. 단 한 점만 노려라.','갑옷 틈이 보인다.','빗나가는 건 용납 못 해.','찌르는 순간, 나는 바람이다.','뚫지 못할 것은 없다.']},
+  stubborn:{n:'고집 센',      e:'🪨', col:'#b8b0a0', why:'넓고 묵직한 검',           eff:'질김(내구) +12% (단계마다)', tough:.12, all:.02,
+            lines:['…쉽게 부러질 생각 없다.','맞아도 버틴다. 그게 나다.','서두르지 마. 천천히, 묵직하게.','골렘 따위, 내가 먼저 부서질 일은 없다.','나는 끝까지 서 있겠다.']},
+  swift:   {n:'날랜',         e:'🍃', col:'#8fe88f', why:'가볍고 가는 검',           eff:'속도 +5% (단계마다)', speed:.05, all:.02,
+            lines:['느려! 더 빨리!','바람 소리 들었어? 그게 나야.','한 번 휘두를 때 두 번 벤다.','아무도 우리를 못 따라와.','번개보다 먼저 닿겠다.']},
+  blood:   {n:'피에 굶주린',  e:'🩸', col:'#ff5a5a', why:'끝이 둥글거나 넓적한 베기용 검', eff:'베기 +10% (단계마다)', cut:.10, all:.02,
+            lines:['…베고 싶다. 더.','그 피, 달았지.','망설이지 마라, 주인.','날이 울고 있다. 더 베어라.','우리가 지나간 자리엔 아무것도 서 있지 않다.']},
+  calm:    {n:'고요한',       e:'🌙', col:'#c8c8ff', why:'균형 잡힌 보통 검',        eff:'모든 능력 +6% (단계마다)', all:.06,
+            lines:['…주인, 들리나? 나는 이제 너를 안다.','숨을 고르자.','흔들리지 않으면 베어진다.','우리 둘이면 설산도 문제없다.','…주인과 끝까지 간다.']},
+};
+function egoKindOf(s){ // 모양으로 성격 정하기
+  const st = calc(s), wb = s.wb || s.w;
+  const asym = s.w.reduce((a,x,i) => a + Math.abs(x - wb[i]), 0) / N;
+  if (st.serr > 0.15) return 'savage';
+  if (asym > 2) return 'fickle';
+  if (st.tip > 0.95) return 'pierce';
+  if (st.area > 0.8) return 'stubborn';
+  if (st.area < 0.4) return 'swift';
+  if (st.cut > st.thrust*1.5) return 'blood';
+  return 'calm';
+}
+const egoChance = s => Math.min(1, EGO_P[s.method] * (MATS[s.mat||'iron'].ego || 1));
+const rollEgo = (s, rng=Math.random) => rng() < egoChance(s) ? egoKindOf(s) : null;
+function egoMood(s){ // 변덕스러운 자아의 기분: -1 나쁨, 0 보통, 1 좋음
+  const h = ((s.id||1)*37 + s.tries*11) % 5; return [-1, 0, 1, 1, -1][h];
+}
+
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
+
+const START = {press:[13,60], cast:[13,60], forge:[14,55], damascus:[14,55]};
+const SHARP = {press:0.65, cast:0.5, forge:0.9, damascus:0.9};
+function newBlank(method){
+  const [w0, len] = START[method];
+  return {id:0, name:'', method, w:Array(N).fill(w0), len, sh:Array(N).fill(SHARP[method]), tries:0, opts:{},
+          crack:1, worn:1, flaw:1, dur:null, kills:0, pattern:1, folds:0, cracks:[], hits:0,
+          tool: method==='press' ? 'parts' : method==='cast' ? 'cast' : 'hammer',
+          parts:{tip:'point', body:'mid', len:'mid'}, pts:[13,13,13,13,12,6,2]};
+}
+function egoLv(s){ return s.egoKind ? Math.min(5, Math.floor(s.kills/8)) : 0; }
+
+/* 모양 → 성능 */
+function calc(s){
+  const o = k => s.opts[k] || 0, m = METHODS[s.method];
+  const lenRel = (s.len || 60) / 60, wb = s.wb || s.w;
+  const we = s.w.map((x,i) => (x + wb[i])/2); // 위아래 평균 폭
+  const area = avg(we) / W0 * lenRel;
+  const tipW = avg(we.slice(N-TIPN));
+  const tip = clamp(1 - (tipW-1.5)/(W0-1.5), 0, 1);
+  const mt = MATS[s.mat || 'iron'];
+  const edge = avg(s.sh) * m.edge * mt.edge * s.pattern;
+  const minMid = Math.min(...we.slice(0, N-MIDN));
+  const midRel = clamp((minMid-1.2)/(W0-1.2), 0, 1);
+  // 무게 중심 (0=손잡이, 1=끝)
+  let mom = 0; we.forEach((w,i)=> mom += w*(i+0.5)/N);
+  const center = mom / (avg(we)*N);
+  // 톱니 정도: 가장자리가 들쭉날쭉한 정도 (상어 이빨)
+  let rough = 0; for (let i=1;i<N-TIPN-1;i++) rough += (Math.abs(s.w[i-1]-2*s.w[i]+s.w[i+1]) + Math.abs(wb[i-1]-2*wb[i]+wb[i+1]))/2;
+  const serr = clamp((rough/(N-MIDN)*(N/60) - 0.4)/2, 0, 1);
+  const ego = egoLv(s), EK = s.egoKind ? EGO_KINDS[s.egoKind] : {};
+  const eb = k => 1 + ego*((EK[k]||0) + (EK.all||0));
+
+  let speed = (1.6 - area*0.9) * (1 - 0.6*Math.max(0, center-0.5)*area);
+  speed *= eb('speed') * Math.pow(1.2, o('light')) * Math.pow(0.85, o('heavy')) * Math.pow(1.06, o('fuller'));
+  const pow = Math.pow(1.25, o('heavy')) * Math.pow(0.9, o('light'));
+  const cut = (6 + 34*edge*(0.4+0.8*area)) * (0.75 + 0.25*lenRel) * Math.pow(1.15, o('edge')) * pow * eb('cut');
+  const thrust = (4 + 36*Math.pow(tip,1.3)*(0.6+0.4*Math.min(edge,1))) * pow * eb('thr');
+  let tough = m.tough * mt.tough * (0.35 + 0.65*Math.min(midRel*1.6, 1));
+  tough *= (1 - 0.3*serr) * Math.pow(1.15, o('tough')) * Math.pow(0.96, o('edge')) * Math.pow(0.92, o('silver')) * Math.pow(0.95, o('fuller')) * eb('tough');
+  const maxDur = Math.max(5, Math.round(100*tough*s.crack*s.worn*(s.flaw||1)));
+  let stuck = (0.05 + tip*0.35) * Math.pow(0.7, o('smooth')) * Math.pow(0.8, o('fuller')) + 0.12*o('barb');
+  stuck = clamp(stuck, 0.02, 0.9);
+  const tipBreak = clamp(Math.pow(tip,2)*0.12 / tough, 0, 0.5);
+  const warns = [];
+  if (midRel < 0.2) warns.push('가운데가 너무 얇아요 → 부러지기 쉬움');
+  if (tip > 0.85) warns.push('끝이 바늘처럼 가늘어요 → 단단한 적을 찌르면 끝이 부러질 수 있음');
+  if ((s.flaw||1) < 0.9) warns.push('속에 기포가 많아요 → 내구가 낮음');
+  if (lenRel > 1.2) warns.push('아주 길어요 → 베기는 세지만 무겁고 느림');
+  if (serr > 0.15) warns.push('상어 이빨 같은 톱니 → 짐승에게 강하지만 갑옷엔 걸리고, 이빨이 빠져 내구 ↓');
+  if (center > 0.6 && area > 0.6) warns.push('무게가 앞으로 쏠렸어요 → 휘두르기 느림');
+  return {area, tip, edge, serr, speed, cut, thrust, tough, maxDur, stuck, tipBreak, weight: +(0.6+area*1.6).toFixed(2), warns, ego};
+}
+
+/* ---- 감정가 ---- */
+const GRADES = [[0,'고철','#9a8f85','대장간 구석에 굴러다닐 물건'], [15000,'쓸만한 검','#cfd8e3','마을 경비병이 차고 다닐 만한 검'],
+  [45000,'좋은 검','#7fd17f','이름난 용병이 탐낼 검'], [180000,'명검','#7fb2ff','영주가 상으로 내릴 만한 명검'],
+  [600000,'보검','#c792ff','나라의 보물 창고에 들어갈 검'], [1500000,'전설의 검','#ffb02e','노래로 전해질 전설의 검'],
+  [15000000,'신화의 검','#ff7ae0','신들이 탐낼 신화의 검'], [100000000,'천상의 검','#7af5ff','하늘이 내린 천상의 검']];
+const WORTH = [[300000000,'나라','개'], [30000000,'궁궐','채'], [3000000,'성','채'], [300000,'기와집','채'], [30000,'소','마리'], [1500,'쌀','가마']];
+function appraise(s){
+  const st = calc(s), o = s.opts || {};
+  const best = Math.max(st.cut, st.thrust), other = Math.min(st.cut, st.thrust);
+  const score = (best + 0.4*other) * Math.sqrt(st.speed) * Math.sqrt(st.maxDur/60);
+  let v = 0.4*Math.pow(score, 2.2);
+  for (const k in o) v *= Math.pow(OPTS[k].all ? 1.15 : 1.08, o[k]);
+  if (s.elem) v *= 2.5;
+  v *= MATS[s.mat || 'iron'].val;
+  v *= {press:0.9, cast:0.8, forge:1.0, damascus:1.2}[s.method] || 1;
+  v *= (1 + 0.15*st.ego) * (1 + Math.min(0.3, (s.kills||0)*0.005));
+  if (s.dur != null) v *= 0.7 + 0.3*clamp(s.dur/st.maxDur, 0, 1);
+  v = Math.max(100, Math.round(v*30/100)*100);
+  let g = GRADES[0]; for (const x of GRADES) if (v >= x[0]) g = x;
+  let worth = '쌀 한 가마도 안 되는 값';
+  for (const [p,n,u] of WORTH) if (v >= p){ worth = `${n} ${Math.floor(v/p)}${u} 값`; break; }
+  return {v, g, worth};
+}
+
+/* ---- 강화 ---- */
+function rollOpt(rng){
+  const keys = Object.keys(OPTS), tot = keys.reduce((a,k)=>a+OPTS[k].w,0);
+  let r = rng()*tot;
+  for (const k of keys){ r -= OPTS[k].w; if (r < 0) return k; }
+  return keys[0];
+}
+/* 검마다 강화 확률이 다름: 얇고 뾰족하고 금 간 검일수록 위태로움 */
+const maxTries = s => 10 + (s.extra || 0);
+const EXTRA_MAX = 5;
+/* 다시 벼리기: 금·기포·닳음을 고침. 값은 냥 + 같은 재료 1개, 효과 하나가 약해질 수 있음 */
+const needsReforge = s => s.crack < 0.999 || (s.flaw||1) < 0.999 || (s.worn||1) < 0.999;
+const reforgeCost = s => Math.max(10000, Math.round(appraise(s).v*0.15/1000)*1000);
+function reforge(s, rng=Math.random){
+  s.crack = 1; s.flaw = 1; s.worn = 1; s.cracks = [];
+  const keys = Object.keys(s.opts);
+  if (keys.length && rng() < 0.4){ const k = keys[Math.floor(rng()*keys.length)]; s.opts[k]--; if (!s.opts[k]) delete s.opts[k]; return {lost:k}; }
+  return {};
+}
+function frailty(s){
+  const st = calc(s);
+  return clamp((1 - Math.min(st.tough, 1))*0.5 + st.tipBreak*0.8 + st.serr*0.35 + (1 - s.crack)*1.0 + (1 - (s.flaw||1))*1.2, 0, 1);
+}
+function enhOdds(s){
+  const F = frailty(s), t = Math.min(s.tries, 9); // 실전 단련으로 얻은 추가 기회는 마지막 칸 확률을 따름
+  const mood = s.egoKind === 'fickle' && egoLv(s) ? egoMood(s) : 0;
+  const rate = clamp(RATES[t] - F*20 + mood*5*egoLv(s), 5, 99), risk = 1 - rate/100; // 확률이 낮을수록 성공 보상이 커짐
+  const jack = Math.min(0.6, (0.03 + 0.006*t) * (1.3 - F) * MATS[s.mat || 'iron'].luck * (1 + 3*risk));
+  return {F, rate, risk, jack, mood,
+    bonus: Math.floor(risk*3.2),                     // 성공하면 효과 단계 추가 보너스
+    big: Math.min(0.9 - jack, 0.17 * (1.2 - F*0.8) * (1 + 2*risk)), // 성공 중 대박
+    destroy: clamp(F*F*0.45*(0.5 + t/10), 0, 0.6),  // 실패 중 파괴
+    disaster: 0.07 + F*0.1,                          // 실패 중 개망함
+    crack: 0.25 + F*0.3};                            // 실패 중 금
+}
+function enhance(s, rng=Math.random){
+  if (s.tries >= maxTries(s)) return null;
+  const od = enhOdds(s); s.tries++;
+  const good = Object.keys(OPTS).filter(k => OPTS[k].all), pick = a => a[Math.floor(rng()*a.length)];
+  const add = (k, n) => s.opts[k] = (s.opts[k]||0) + n;
+  if (rng()*100 < od.rate){
+    const t = rng();
+    if (t < od.jack){
+      const r = {ok:true, tier:'jackpot', ks:[], bonus:od.bonus}, k = pick(good); add(k, 2 + od.bonus); r.ks.push(k, k);
+      if (!s.elem){ s.elem = pick(Object.keys(ELEMS)); r.elem = s.elem; }
+      else { const k2 = pick(good); add(k2, 1); r.ks.push(k2); }
+      return r;
+    }
+    if (t < od.jack + od.big){ const k = rollOpt(rng); add(k, 2 + od.bonus); return {ok:true, tier:'big', ks:[k, k], bonus:od.bonus}; }
+    const k = rollOpt(rng); add(k, 1 + od.bonus); return {ok:true, tier:'mid', ks:[k], bonus:od.bonus};
+  }
+  const t = rng();
+  if (t < od.destroy) return {ok:false, tier:'destroy'};
+  if (t < od.destroy + od.disaster){
+    const keys = Object.keys(s.opts); s.crack *= 0.88;
+    if (keys.length){ const k = pick(keys); s.opts[k]--; if (!s.opts[k]) delete s.opts[k]; return {ok:false, tier:'disaster', lost:k}; }
+    s.crack *= 0.9; return {ok:false, tier:'disaster'};
+  }
+  if (t < od.destroy + od.disaster + od.crack){ s.crack *= 0.92; return {ok:false, tier:'crack'}; }
+  return {ok:false, tier:'fail'};
+}
+
+/* ---- 전투 ---- */
+function makeMon(stage, idx){
+  const b = STAGES[stage].mon, boss = idx === PER_STAGE-1;
+  return Object.assign({}, b, {n: boss ? STAGES[stage].boss : b.n, boss,
+    hp: b.hp*(boss?2.2:1), max: b.hp*(boss?2.2:1), atk: b.atk*(boss?1.4:1)});
+}
+function newBattle(stage, sword){
+  const st = calc(sword);
+  if (sword.dur == null || sword.dur > st.maxDur) sword.dur = st.maxDur;
+  return {stage, idx:0, mon:makeMon(stage,0), php:PLAYER_HP, pt:0, mt:0, stuck:0, bleed:0, over:null, ev:[], st};
+}
+function attackValue(st, s, mon){
+  const o = k => s.opts[k] || 0;
+  let cut = st.cut, thr = st.thrust;
+  if (mon.armor){ cut *= 0.35; cut *= Math.pow(1.3,o('heavy')); thr *= Math.pow(1.3,o('heavy')); cut *= Math.pow(0.7,o('light')); thr *= Math.pow(0.8,o('light')); }
+  if (mon.ice){ cut *= 0.6; const h = 1 + o('heat'); cut *= h; thr *= h; cut *= Math.pow(1.2,o('heavy')); thr *= Math.pow(1.2,o('heavy')); }
+  if (mon.beast){ cut *= (1 + 0.5*o('saw')) * (1 + 0.7*st.serr); if (s.egoKind === 'savage') cut *= 1 + 0.1*st.ego; }
+  if (mon.armor) cut *= 1 - 0.3*st.serr;
+  if (mon.ghost){ const g = s.elem === 'holy' ? 3 : o('silver') > 0 ? 1.5 : 0.2; cut *= g; thr *= g; }
+  if (s.elem === 'fire' && mon.ice){ cut *= 2.5; thr *= 2.5; }
+  if (s.elem === 'ice' && mon.ice){ cut *= 0.5; thr *= 0.5; }
+  if (s.elem === 'bolt' && mon.armor){ cut *= 1.8; thr *= 1.8; }
+  if (mon.shell){ cut *= 0.6 * Math.pow(1.2, o('heavy')); }
+  if (mon.lava){ if (s.elem === 'ice'){ cut *= 2.5; thr *= 2.5; } if (s.elem === 'fire'){ cut *= 0.3; thr *= 0.3; } }
+  if (mon.fly && s.elem === 'bolt'){ cut *= 1.6; thr *= 1.6; }
+  if (mon.venom && s.elem === 'ice'){ cut *= 1.5; thr *= 1.5; }
+  if (mon.crystal){ cut *= 0.5; const h = Math.pow(1.35, o('heavy')); cut *= h; thr *= h; if (s.elem === 'bolt'){ cut *= 2; thr *= 2; } }
+  if (mon.sea && s.elem === 'bolt'){ cut *= 2; thr *= 2; }
+  if (mon.chaos && s.elem === 'holy'){ cut *= 1.6; thr *= 1.6; }
+  return {cut, thr};
+}
+function battleStep(b, s, dt, rng=Math.random){
+  if (b.over) return;
+  const st = b.st, mon = b.mon, o = k => s.opts[k] || 0, ev = b.ev;
+  const stage = STAGES[b.stage];
+  // 늪: 녹
+  if (stage.swamp && !o('rust')) s.dur -= 0.9*dt*(1+o('heat')+(s.elem==='fire'?1:0));
+  if (stage.lava) s.dur -= (o('heat') || s.elem === 'fire' ? 0.2 : 1.6)*dt;
+  if (b.poison > 0){ b.php -= 2*dt; b.poison -= dt; }
+  if (mon.chaos){ mon.ph = (mon.ph||0) + dt; const g = Math.floor(mon.ph/4) % 2 === 1;
+    if (g !== !!mon.ghost){ mon.ghost = g; mon.armor = !g; ev.push(['f', g ? '👁️ 혼돈이 유령 모습으로 바뀌었다!' : '👁️ 혼돈이 갑옷 모습으로 바뀌었다!']); } }
+  if (mon.regen && mon.hp > 0){ let r = mon.regen; if (s.elem === 'fire') r *= 0.3; if (s.elem === 'holy') r = 0; mon.hp = Math.min(mon.max, mon.hp + r*dt); }
+  if (b.slow > 0) b.slow -= dt;
+  // 미늘 출혈
+  if (b.bleed > 0) mon.hp -= b.bleed*dt;
+  // 내 공격
+  if (b.stuck > 0){
+    b.stuck -= dt;
+    if (b.stuck <= 0) ev.push(['g','검을 뽑아냈다!']);
+  } else {
+    b.pt += dt*st.speed;
+    if (b.pt >= 1){
+      b.pt -= 1;
+      const {cut, thr} = attackValue(st, s, mon);
+      const type = thr > cut ? 'thr' : 'cut';
+      ev.push(['atk', type]);
+      let miss = 0;
+      if (mon.fast) miss = clamp(mon.fast - (st.speed-0.7)*0.6 - 0.15*o('light') + 0.15*o('heavy'), 0, 0.8);
+      if (rng() < miss){ ev.push(['', `${mon.n}이(가) 피했다 (헛손질)`]); ev.push(['miss']); }
+      else {
+        const dmg = (type==='thr'?thr:cut) * (0.85+rng()*0.3);
+        mon.hp -= dmg;
+        if ((s.elem === 'fire' || s.elem === 'poison') && (mon.beast || mon.sticky)){ b.bleed += s.elem === 'fire' ? 2 : 3; }
+        if (s.elem === 'ice') b.slow = 2;
+        if (s.elem === 'bolt'){ if (rng() < 0.3){ b.pt += 0.7; ev.push(['f','⚡ 번개가 튀어 연속 공격!']); } if (stage.swamp) b.php -= 2; }
+        ev.push(['dmg', Math.round(dmg)]);
+        // 검 마모
+        let wear = (mon.crystal ? 1 + 1.5*st.tip : 1) * (mon.hard * 0.9 / st.tough) * (type==='thr'?1.2:1) * (mon.sticky?0.5:1) * (stage.desert ? 1.5*Math.pow(0.75, o('smooth')) : 1);
+        s.dur -= wear;
+        if (type === 'thr'){
+          let p = st.stuck * (mon.armor||mon.ice ? 1.5 : 1) * (mon.sticky ? 1.7 : 1);
+          if (mon.armor||mon.ice||mon.crystal) p += 0.12*o('saw') + 0.25*st.serr;
+          if (mon.ghost || mon.fly) p = 0;
+          if (mon.beast && o('barb')) { b.bleed += 3*o('barb'); ev.push(['f','미늘이 걸려 피를 흘린다']); }
+          if (rng() < clamp(p,0,0.9)){ b.stuck = 1.2 + rng()*0.8; s.dur -= 2; ev.push(['b','검이 박혀서 안 빠진다! 빼는 중…']); }
+          if ((mon.armor||mon.ice||mon.crystal) && rng() < st.tipBreak*(mon.crystal?2:1)){
+            for (let i=N-TIPN;i<N;i++){ s.w[i] = Math.max(s.w[i], 7); if (s.wb) s.wb[i] = Math.max(s.wb[i], 7); }
+            b.st = calc(s);
+            ev.push(['b','쨍! 검 끝이 부러졌다 (찌르기 약해짐)']); ev.push(['chip']);
+          }
+        }
+        if (mon.ghost && !o('silver') && s.elem !== 'holy') ev.push(['', '검이 유령을 그냥 통과한다…']);
+      }
+    }
+  }
+  // 몬스터 공격
+  b.mt += dt*mon.spd*(b.slow > 0 ? 0.65 : 1);
+  if (b.mt >= 1){
+    b.mt -= 1;
+    let d = mon.atk*(0.8+rng()*0.4);
+    if (mon.breath && rng() < 0.25){ d *= 2.2; ev.push(['b', `🔥 ${mon.n}이(가) 불을 뿜었다!`]); if (s.elem !== 'fire' && !o('heat')) s.dur -= 3; }
+    if (mon.venom && rng() < 0.35){ b.poison = 3; ev.push(['b', '독침에 찔렸다! (3초 동안 독)']); }
+    b.php -= d; ev.push(['hurt', Math.round(d)]);
+  }
+  // 판정
+  if (s.dur <= 0){ s.dur = 0; b.over = 'broke'; ev.push(['b','💥 검이 부러졌다!']); ev.push(['snap']); return; }
+  if (mon.hp <= 0){
+    s.kills++; ev.push(['g', `${mon.n} 처치!`]); ev.push(['kill']);
+    if (mon.boss && (s.extra||0) < EXTRA_MAX){ s.extra = (s.extra||0) + 1; ev.push(['f', `🔥 실전 단련! 「${s.name}」의 강화 기회 +1 (${s.extra}/${EXTRA_MAX})`]); }
+    if (s.egoKind && s.kills % 8 === 0 && s.kills <= 40){
+      const K = EGO_KINDS[s.egoKind];
+      ev.push(['f', `✨ ${K.e} ${K.n} 자아가 깨어난다 (${egoLv(s)}단계): "${K.lines[egoLv(s)-1]}"`]);
+      b.st = calc(s);
+    }
+    b.idx++; b.stuck = 0; b.bleed = 0; b.mt = 0; b.slow = 0; b.php = Math.min(PLAYER_HP, b.php + 15); // 한숨 돌리기
+    if (b.idx >= PER_STAGE){ b.over = 'win'; return; }
+    b.mon = makeMon(b.stage, b.idx);
+    ev.push(['', `${b.mon.n}이(가) 나타났다`]);
+    return;
+  }
+  if (b.php <= 0){ b.php = 0; b.over = 'lose'; ev.push(['b','쓰러졌다… 마을로 돌아간다']); }
+}
+
+/* ================= 화면 ================= */
+if (typeof document !== 'undefined') (function(){
+const $ = id => document.getElementById(id);
+const KEY = 'byeorim-save-v1';
+let S = load() || {iron:4, pat:0, swords:[], cur:0, forge:null, cleared:0, nextId:1, guide:'balance'};
+function normArr(a){ if (!a || a.length === N) return a; return Array.from({length:N}, (_,i) => { const t = i/(N-1)*(a.length-1), j = Math.floor(t), u = t-j; return a[j]*(1-u) + a[Math.min(j+1, a.length-1)]*u; }); }
+function normSword(s){ if (!s || !s.w || s.w.length === N) return; const r = (N-1)/(s.w.length-1);
+  s.w = normArr(s.w); s.wb = normArr(s.wb); s.sh = normArr(s.sh); s.cracks = (s.cracks||[]).map(i => Math.round(i*r)); }
+S.swords.forEach(normSword); normSword(S.forge);
+S.swords.forEach(s => { if (s.egoKind === undefined) s.egoKind = rollEgo(s); });
+if (!S.mats){ S.mats = {iron: S.iron ?? 4}; delete S.iron; }
+S.gold = S.gold || 0; S.selMat = S.selMat || 'iron';
+const matList = () => Object.entries(S.mats).filter(([k,v]) => v > 0).map(([k,v]) => `${MATS[k].n} ${v}`).join(' · ') || '없음';
+const sellPrice = s => Math.round(appraise(s).v*SELL_RATE/100)*100;
+function sellSword(id){
+  const s = S.swords.find(x => x.id == id); if (!s) return 0;
+  const g = sellPrice(s); S.gold += g; S.swords = S.swords.filter(x => x.id != id);
+  if (!cur()) S.cur = S.swords[0]?.id || 0; save(); return g;
+}
+let tab = 'forge';
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+const cur = () => S.swords.find(s => s.id === S.cur);
+
+let shownGold = null, goldAnim = 0;
+function head(){
+  if (shownGold === null) shownGold = S.gold;
+  if (shownGold !== S.gold){ // 돈이 바뀌면 숫자가 굴러가며 커짐
+    const from = shownGold, to = S.gold, t0 = performance.now(); shownGold = to; cancelAnimationFrame(goldAnim);
+    const g = $('rGold'); try { g.animate([{transform:'scale(1)'},{transform:'scale(1.6)', color:'#fff'},{transform:'scale(1)'}], {duration:700}); } catch(e){}
+    const step = now => { const u = Math.min(1, (now - t0)/900); g.textContent = Math.round(from + (to-from)*(1-Math.pow(1-u,3))).toLocaleString(); if (u < 1) goldAnim = requestAnimationFrame(step); };
+    goldAnim = requestAnimationFrame(step);
+  } else $('rGold').textContent = S.gold.toLocaleString(); $('rMat').textContent = matList(); $('rPat').textContent = S.pat;
+  const c = cur(); $('rCur').textContent = c ? c.name : '없음';
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
+function go(t){
+  if (battle && !battle.over && t !== 'adv') stopBattle();
+  tab = t;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab===t));
+  ['forge','enh','bag','adv','shop'].forEach(x => $('tab-'+x).hidden = x!==t);
+  render();
+}
+$('mute').onclick = () => { S.mute = !S.mute; save(); if (!S.mute){ unlockAudio(); sfx.coin(); } $('mute').textContent = soundState(); setTimeout(() => $('mute').textContent = soundState(), 400); };
+function render(){ $('mute').textContent = soundState(); head(); ({forge:rForge, enh:rEnh, bag:rBag, adv:rAdv, shop:rShop})[tab](); }
+
+function statsHTML(s){
+  const st = calc(s);
+  const row = (n,v,max,txt,col) => `<div class="stat"><span>${n}</span><div class="bar"><i style="width:${clamp(v/max*100,0,100)}%;${col?'background:'+col:''}"></i></div><em>${txt}</em></div>`;
+  const durNow = s.dur == null ? st.maxDur : Math.round(s.dur);
+  const a = appraise(s);
+  return `<div style="border:1px solid ${a.g[2]};border-radius:10px;padding:8px 12px;margin-bottom:10px;background:#1a1512">
+      <span class="dim">감정가</span> <b style="font-size:24px;color:${a.g[2]}">${a.v.toLocaleString()}냥</b>
+      <span class="tag" style="background:${a.g[2]};color:#1b1613;font-weight:bold">${a.g[1]}</span>
+      <div class="dim">${a.g[3]} · ${a.worth}</div></div>`
+    + row('베기', st.cut, 60, st.cut.toFixed(0))
+    + row('찌르기', st.thrust, 60, st.thrust.toFixed(0))
+    + row('속도', st.speed, 1.8, st.speed.toFixed(2))
+    + row('내구', durNow, 160, durNow+'/'+st.maxDur, '#7fb2ff')
+    + row('박힘 확률', st.stuck, 0.6, Math.round(st.stuck*100)+'%', '#ff6b6b')
+    + row('끝 부러짐', st.tipBreak, 0.3, Math.round(st.tipBreak*100)+'%', '#ff6b6b')
+    + (st.serr > 0.03 ? row('톱니', st.serr, 1, Math.round(st.serr*100)+'%', '#e0a050') : '')
+    + `<div class="dim">길이 ${Math.round((s.len||60)*1.5)}cm · 무게 ${st.weight}kg${s.pattern!==1?` · 무늬 품질 ${s.pattern}배`:''}</div>`
+    + (s.egoKind ? `<div style="color:${EGO_KINDS[s.egoKind].col}">${EGO_KINDS[s.egoKind].e} 자아: <b>${EGO_KINDS[s.egoKind].n}</b> · ${st.ego ? st.ego+'단계' : '아직 잠듦 (8마리 잡으면 깨어남)'} <span class="dim">— ${EGO_KINDS[s.egoKind].eff}</span></div>`
+      : s.egoKind === undefined ? `<div class="dim">자아가 깃들 확률 <b>${Math.round(egoChance(s)*100)}%</b> · 이 모양이면 성격: <b style="color:${EGO_KINDS[egoKindOf(s)].col}">${EGO_KINDS[egoKindOf(s)].e} ${EGO_KINDS[egoKindOf(s)].n}</b></div>`
+      : '<div class="dim">자아 없음</div>')
+    + st.warns.map(w => `<div class="warn">⚠ ${w}</div>`).join('');
+}
+function optTags(s){
+  const ks = Object.keys(s.opts);
+  const elT = s.elem ? `<span class="tag" style="background:${ELEMS[s.elem].col};color:#1b1613;font-weight:bold" title="${ELEMS[s.elem].d}">${ELEMS[s.elem].e} ${ELEMS[s.elem].n} 속성</span>` : '';
+  if (!ks.length) return elT || '<span class="dim">붙은 효과 없음</span>';
+  return elT + ks.map(k => `<span class="tag ${OPTS[k].all?'all':'sit'}" title="${OPTS[k].d}">${OPTS[k].n}${s.opts[k]>1?' ×'+s.opts[k]:''}</span>`).join('');
+}
+
+/* ---------- 대장간 ---------- */
+let ghost=null, cv, ctx, mouse=null, sparks=[], hist=[], raf=0, drag=null, stroke=null, pour=0, flash=0, fmsg='', lastT=0, sand=null;
+const CW=960, CH=300, CY=150, X0=170, SEG=9.5, K=2.5;
+const sgOf = s => SEG*(60/N)*(s.len||60)/60, BL = SEG*60;
+const TITLE = {parts:'금형 조각 고르기', points:'조절점 끌기 (정밀 금형)', draw:'직접 그리기 (금형)', cast:'모래틀에 그리기', hammer:'망치질'};
+const HELP = {
+  parts:'끝 · 몸통 · 길이를 골라 금형을 조립해요. 가장 빠르고 쉬워요.',
+  points:'주황 점을 위아래로 끌면 그 부분 폭이, 끝의 네모를 좌우로 끌면 길이가 바뀌어요.',
+  draw:'검 가장자리를 대충 그리면 손떨림은 다듬고 뾰족한 모서리는 살려서 금형을 잡아 줘요. 윗날·아랫날 어디든 그리면 되고, 일부분만 다시 그리면 그 부분만 바뀌어요. 지그재그로 그리면 상어 이빨 같은 톱니도 돼요!',
+  cast:'모래틀에 검 가장자리를 대충 그리세요. 손떨림은 다듬어서 쇳물을 부어 줘요. 일부분만 다시 그려 고칠 수도 있고, 지그재그로 그리면 톱니가 생겨요. 너무 떨리게 그리면 기포가 생겨요.',
+  hammer:'가장자리를 때리면 그 부분이 얇아지고 검이 길어져요. 가운데를 때리면 넓어지고 짧아져요 (쇠의 양은 그대로). 쇠가 식어 검어지면 불에 다시 넣으세요 — 식은 쇠를 때리면 금이 가요.'};
+
+function rForge(){
+  const el = $('tab-forge');
+  if (!S.forge){
+    if (!S.mats[S.selMat]) S.selMat = Object.keys(S.mats).find(k => S.mats[k] > 0) || 'iron';
+    const can = m => (S.mats[S.selMat]||0) >= METHODS[m].cost.iron && S.pat >= (METHODS[m].cost.pat||0);
+    el.innerHTML = `<div class="panel"><h2>어떤 재료로?</h2>
+      <div class="cards">${Object.entries(MATS).map(([k,t]) => `<div class="card ${S.selMat===k?'sel':''}" style="${S.mats[k]?'':'opacity:.45'}">
+        <b style="color:rgb(${t.rgb})">${t.n}</b> <span class="dim">가진 것 ${S.mats[k]||0}개</span><p class="dim">${t.d}<br>질김 ×${t.tough} · 날 ×${t.edge} · 감정가 ×${t.val}${t.luck>1?' · 초대박 ×'+t.luck:''}</p>
+        <button data-mat="${k}" ${S.mats[k]?'':'disabled'} class="${S.selMat===k?'on':''}">${S.selMat===k?'고름':'이걸로'}</button></div>`).join('')}</div>
+      <p class="dim">재료가 모자라면 <b>상점</b>에서 사세요. 비싼 재료일수록 같은 모양이라도 훨씬 귀한 검이 돼요.</p></div>
+      <div class="panel"><h2>어떤 방식으로 만들까?</h2>
+      <p class="dim">고른 재료(${MATS[S.selMat].n})로 모양을 만들어요. 방식마다 모양 잡는 법과 장단점이 달라요.</p>
+      <div class="cards">${Object.entries(METHODS).map(([k,m]) => `<div class="card">
+        <b>${m.n}</b><p class="dim">${m.d}</p>
+        <p class="mini">모양 잡기: ${m.tool} · 재료: ${MATS[S.selMat].n} ${m.cost.iron}개${m.cost.pat?' + 무늬강 '+m.cost.pat:''}</p>
+        <button data-m="${k}" ${can(k)?'':'disabled'}>이걸로 만들기</button></div>`).join('')}</div>
+      ${!Object.values(S.mats).some(v => v > 0) && !S.swords.length && S.gold < MATS.iron.price ? '<p><button id="beg">무너진 창고 뒤지기 (쇳덩이 1개)</button></p>':''}
+      </div>`;
+    el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+      const k = b.dataset.m, m = METHODS[k];
+      S.mats[S.selMat] -= m.cost.iron; S.pat -= (m.cost.pat||0);
+      S.forge = newBlank(k); S.forge.mat = S.selMat;
+      if (k === 'press'){ const p = partsShape(S.forge.parts); S.forge.w = p.w; S.forge.len = p.len; }
+      hist = []; fmsg = ''; stroke = null; save(); render();
+    });
+    if ($('beg')) $('beg').onclick = () => { S.mats.iron = (S.mats.iron||0) + 1; save(); render(); };
+    el.querySelectorAll('[data-mat]').forEach(b => b.onclick = () => { S.selMat = b.dataset.mat; save(); render(); });
+    return;
+  }
+  const f = S.forge, m = METHODS[f.method];
+  if (!f.tool) f.tool = f.method==='press' ? 'parts' : f.method==='cast' ? 'cast' : 'hammer';
+  if (f.len == null) f.len = 60;
+  if (f.method === 'damascus' && !f.folds){
+    el.innerHTML = `<div class="panel"><h2>다마스쿠스 — 몇 번 접을까?</h2>
+      <p class="dim">강철을 접고 두드리기를 되풀이하면 겹이 생기면서 물결무늬가 나와요.<br>
+      적당히 접을수록 날이 좋아지지만, 너무 많이 접으면 탄소가 빠져서 오히려 물러지고 금이 가요. 어디가 가장 좋은지는 직접 알아내 보세요.</p>
+      <div class="row">${Array.from({length:10},(_,i)=>`<button class="big" data-fold="${i+1}">${i+1}번</button>`).join('')}</div></div>`;
+    el.querySelectorAll('[data-fold]').forEach(b => b.onclick = () => {
+      const n = +b.dataset.fold; f.folds = n;
+      f.pattern = +(FOLD_Q(n) + (Math.random()-0.5)*0.1).toFixed(2);
+      if (n > 7) f.crack *= Math.pow(0.9, n-7);
+      fmsg = `${n}번 접었다 → 무늬 품질 ${f.pattern}배${n>7?' (너무 접어서 조금 물러졌다)':''}`;
+      save(); rForge();
+    });
+    return;
+  }
+  const tools = f.method==='press' ? [['parts','조각 고르기'],['points','조절점 끌기'],['draw','직접 그리기']] : [];
+  const drawing = f.tool === 'draw' || f.tool === 'cast';
+  const pk = (grp, cur) => Object.entries(PARTS[grp]).map(([k,v]) => `<button data-p="${grp}:${k}" class="${cur===k?'on':''}">${v[0]}</button>`).join(' ');
+  el.innerHTML = `<div class="panel">
+    <div class="row" style="align-items:center;justify-content:space-between">
+      <h2 style="margin:0">${m.n} — ${TITLE[f.tool]}</h2>
+      <div>${tools.map(([k,n]) => `<button data-tool="${k}" class="${f.tool===k?'on':''}">${n}</button>`).join(' ')}</div>
+    </div>
+    <p class="dim">${HELP[f.tool]}</p>
+    <div style="margin-bottom:6px">모양 안내: ${Object.entries(GUIDES).map(([k,g]) => `<button data-g="${k}" class="${S.guide===k?'on':''}">${g.n.split(' ')[0]}</button>`).join(' ')}
+      <button data-g="none" class="${S.guide==='none'?'on':''}">끄기</button> <span class="dim" id="ghint"></span></div>
+    ${f.tool==='parts' ? `<div class="row" style="gap:18px;margin:8px 0">
+      <div>끝: ${pk('tip', f.parts.tip)}</div><div>몸통: ${pk('body', f.parts.body)}</div><div>길이: ${pk('len', f.parts.len)}</div></div>` : ''}
+    <canvas id="grind" width="${CW}" height="${CH}" style="cursor:${f.tool==='hammer'?'none':drawing?'crosshair':'default'}"></canvas>
+    <div class="row" style="margin-top:8px;align-items:center">
+      ${f.tool==='hammer' ? '<button id="heat">🔥 불에 넣기</button> <span id="temp" style="min-width:140px"></span>' : ''}
+      ${drawing ? `<button id="sym">위아래 똑같이: ${f.sym===false?'꺼짐':'켜짐'}</button>` : ''}
+      ${f.tool==='cast' ? '<button id="clear">모래 고르고 다시 그리기</button>' : ''}
+      <span id="fmsg" class="f" style="color:var(--fire)"></span>
+      <span style="margin-left:auto"></span>
+      <input id="sname" placeholder="검 이름" style="font:inherit;padding:7px;border-radius:8px;border:1px solid #5a4a3c;background:#120e0c;color:var(--txt);width:150px">
+      <button id="undo">되돌리기</button>
+      <button id="melt">녹여서 취소</button>
+      <button id="done" class="on">완성하기</button>
+    </div></div>
+    <div class="row"><div class="panel col"><h2>성능</h2><div id="fstats"></div></div>
+    <div class="panel col"><h2>안내 모양과 닮은 정도</h2><div id="match" class="rate"></div><p class="dim" id="mtxt"></p></div></div>`;
+  el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.guide = b.dataset.g; save(); rForge(); });
+  el.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
+    f.tool = b.dataset.tool;
+    if (f.tool !== 'draw') delete f.wb;
+    if (f.tool === 'points') f.pts = PT_T.map(t => f.w[Math.round(t*(N-1))]);
+    if (f.tool === 'parts'){ const p = partsShape(f.parts); f.w = p.w; f.len = p.len; }
+    save(); rForge(); });
+  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+    const [g,k] = b.dataset.p.split(':'); snap(); f.parts[g] = k;
+    const p = partsShape(f.parts); f.w = p.w; f.len = p.len; flash = 1; save(); rForge(); });
+  $('undo').onclick = () => { const h = hist.pop(); if (h){ Object.assign(f, h); upd(); } };
+  $('melt').onclick = () => { if (!twice($('melt'), '한 번 더 누르면 녹여요')) return;
+    S.mats[f.mat||'iron'] = (S.mats[f.mat||'iron']||0) + m.cost.iron; S.pat += (m.cost.pat||0); S.forge = null; save(); render(); };
+  if ($('heat')) $('heat').onclick = () => { f.heating = 1.2; fmsg = '화로에 넣는 중…'; };
+  if ($('clear')) $('clear').onclick = () => { snap(); f.cast = false; f.flaw = 1; delete f.wb; stroke = null; fmsg = ''; upd(); };
+  if ($('sym')) $('sym').onclick = () => { f.sym = f.sym === false; save(); rForge(); };
+  $('done').onclick = () => {
+    if (f.method === 'cast' && !f.cast){ fmsg = '먼저 모래틀에 윤곽을 그려 주세요'; upd(); return; }
+    f.name = $('sname').value.trim() || defaultName(f); f.id = S.nextId++;
+    delete f.heating; delete f.temp; f.dur = calc(f).maxDur;
+    f.egoKind = rollEgo(f);
+    S.swords.push(f); if (!cur()) S.cur = f.id; S.forge = null; save(); go('enh');
+    if (f.egoKind){ const K = EGO_KINDS[f.egoKind], rare = f.method === 'press' || f.method === 'cast';
+      enhLog.unshift(`<span class="f">${K.e} 「${f.name}」에 ${K.n} 자아가 깃들었다!${rare ? ' (아주 드문 일!)' : ''}</span>`);
+      textPop(`${K.e} ${K.n} 자아가 깃들었다!`, K.col); if (rare) sfx.jackpot(); else sfx.big(); render(); }
+  };
+  cv = $('grind'); ctx = cv.getContext('2d');
+  const pos = e => { const r = cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*CW/r.width, y:(e.clientY-r.top)*CH/r.height}; };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); const p = pos(e); mouse = p; down(p); };
+  cv.onpointermove = e => { mouse = pos(e); move(mouse); };
+  cv.onpointerup = cv.onpointercancel = () => { up(); };
+  cv.onpointerleave = () => { if (!drag && !stroke) mouse = null; };
+  if (f.temp == null) f.temp = 1;
+  upd();
+  cancelAnimationFrame(raf); lastT = performance.now(); loop();
+}
+
+/* 조작: 도구별 */
+function down(p){
+  const f = S.forge;
+  if (f.tool === 'points'){
+    const sg = sgOf(f);
+    const tipX = X0 + N*sg + 4;
+    if (Math.hypot(p.x - tipX, p.y - (CY+28)) < 18){ snap(); drag = {len:true}; return; }
+    let best = -1, bd = 20;
+    PT_T.forEach((t,k) => { const d = Math.hypot(p.x - (X0 + (t*(N-1)+0.5)*sg), p.y - (CY - f.pts[k]*K)); if (d < bd){ bd = d; best = k; } });
+    if (best >= 0){ snap(); drag = {k:best}; }
+  } else if (f.tool === 'cast' || f.tool === 'draw'){
+    snap(); stroke = [p];
+  } else if (f.tool === 'hammer') strike(p);
+}
+function move(p){
+  const f = S.forge;
+  if (drag){
+    if (drag.len) f.len = clamp((p.x - X0 - 4)/BL*60, 25, 80);
+    else { f.pts[drag.k] = clamp((CY - p.y)/K, 1.2, 24); }
+    f.w = pointsShape(f.pts); upd();
+  } else if (stroke){
+    const l = stroke[stroke.length-1];
+    if (Math.hypot(p.x-l.x, p.y-l.y) > 1.5) stroke.push(p);
+  }
+}
+function up(){
+  const f = S.forge;
+  if (drag){ drag = null; save(); upd(); }
+  if (stroke){ const r = stroke; stroke = null; applyStroke(r); if (pour === 1) sfx.pour(); save(); upd(); }
+}
+function rdp(pts, eps){ // 손떨림은 없애고 꺾인 모서리(톱니 끝)는 살리는 보정
+  if (pts.length < 3) return pts.slice();
+  const a = pts[0], b = pts[pts.length-1], dx = b.x-a.x, dy = b.y-a.y, L = Math.hypot(dx,dy) || 1;
+  let dmax = 0, idx = 0;
+  for (let i=1;i<pts.length-1;i++){
+    const d = L > 1 ? Math.abs(dy*pts[i].x - dx*pts[i].y + b.x*a.y - b.y*a.x)/L : Math.hypot(pts[i].x-a.x, pts[i].y-a.y);
+    if (d > dmax){ dmax = d; idx = i; }
+  }
+  if (dmax > eps){ const l = rdp(pts.slice(0, idx+1), eps), r = rdp(pts.slice(idx), eps); return l.slice(0,-1).concat(r); }
+  return [a, b];
+}
+function distSeg(p, a, b){
+  const dx = b.x-a.x, dy = b.y-a.y, l2 = dx*dx+dy*dy || 1;
+  const u = clamp(((p.x-a.x)*dx + (p.y-a.y)*dy)/l2, 0, 1);
+  return Math.hypot(p.x - a.x - u*dx, p.y - a.y - u*dy);
+}
+function applyStroke(raw){
+  const f = S.forge;
+  if (raw.length < 4){ fmsg = '선이 너무 짧아요'; return; }
+  const simp = rdp(raw, 3);
+  let jit = 0;
+  for (const p of raw){ let m = 1e9; for (let i=1;i<simp.length;i++) m = Math.min(m, distSeg(p, simp[i-1], simp[i])); jit += m; }
+  jit /= raw.length;
+  const top = avg(raw.map(p => p.y)) < CY;
+  const samp = [];
+  for (let i=1;i<simp.length;i++){ const a = simp[i-1], b = simp[i], n = Math.max(1, Math.ceil(Math.hypot(b.x-a.x, b.y-a.y)/2));
+    for (let k=0;k<=n;k++) samp.push({x:a.x+(b.x-a.x)*k/n, y:a.y+(b.y-a.y)*k/n}); }
+  const minX = Math.min(...samp.map(p => p.x)), maxX = Math.max(...samp.map(p => p.x));
+  const first = f.method === 'cast' && !f.cast;
+  const oldSg = sgOf(f), oldW = f.w.slice(), oldB = (f.wb || f.w).slice(), oldTip = X0 + N*oldSg;
+  const oldAt = (arr, x) => { const t = (x-X0)/oldSg - 0.5; if (t <= 0) return arr[0]; if (t >= N-1) return x > oldTip ? 1.2 : arr[N-1];
+    const i = Math.floor(t), u = t-i; return arr[i]*(1-u) + arr[i+1]*u; };
+  if (first || maxX > oldTip - 4) f.len = clamp((maxX - X0)/BL*60, 25, 80);
+  const sg = sgOf(f), bucket = Array(N).fill(null);
+  for (const p of samp){
+    const i = Math.floor((p.x - X0)/sg); if (i < 0 || i >= N) continue;
+    const w = clamp((top ? CY - p.y : p.y - CY)/K, 1.2, 24);
+    bucket[i] = bucket[i] == null ? w : Math.max(bucket[i], w);
+  }
+  const iMin = clamp(Math.floor((minX-X0)/sg), 0, N-1), iMax = clamp(Math.floor((maxX-X0)/sg), 0, N-1);
+  for (let i=iMin;i<=iMax;i++) if (bucket[i] == null){ // 빈 칸은 양옆으로 이어 줌
+    let j = i+1; while (j <= iMax && bucket[j] == null) j++;
+    const a = i > iMin ? bucket[i-1] : null, b = j <= iMax ? bucket[j] : null;
+    bucket[i] = a == null ? b : b == null ? a : a + (b-a)/(j-i+1);
+  }
+  const side = old => Array.from({length:N}, (_,i) => {
+    if (bucket[i] != null) return bucket[i];
+    if (first) return i < iMin ? bucket[iMin] : 1.2; // 손잡이 쪽 빈 곳은 자동으로 채움
+    return oldAt(old, X0 + (i+0.5)*sg);
+  });
+  const sym = f.sym !== false;
+  if (sym || first){ const w = side(top ? oldW : oldB); f.w = w; if (sym) delete f.wb; else f.wb = w.slice(); }
+  else if (top){ f.w = side(oldW); f.wb = oldB.map((_,i) => oldAt(oldB, X0 + (i+0.5)*sg)); }
+  else { f.wb = side(oldB); f.w = oldW.map((_,i) => oldAt(oldW, X0 + (i+0.5)*sg)); }
+  const pointTip = a => { if (!a) return; const L = Math.round(N*0.12), i0 = N-L, w0 = a[i0]; // 검답게: 끝은 늘 뾰족하게 모음
+    for (let i=i0;i<N;i++){ const u = (i-i0+1)/L; a[i] = Math.min(a[i], w0*Math.pow(1-u, 0.9) + 0.6); } };
+  pointTip(f.w); pointTip(f.wb);
+  ghost = {pts: raw, l: 1};
+  const teeth = calc(f).serr > 0.15 ? ' 톱니가 살아 있어요!' : '';
+  if (f.method === 'cast'){
+    const fl = +clamp(1 - Math.max(0, jit-1.3)*0.12, 0.6, 1).toFixed(2);
+    f.flaw = first ? fl : Math.min(f.flaw || 1, fl);
+    f.cast = true; pour = 1;
+    fmsg = (fl < 0.97 ? `손떨림을 다듬었지만 기포가 조금 생겼어요 (내구 −${Math.round((1-fl)*100)}%)` : '반듯하게 다듬어서 부었어요!') + teeth;
+  } else { flash = 1; fmsg = '손떨림을 다듬어 금형을 잡았어요.' + teeth; }
+}
+function strike(p){
+  const f = S.forge;
+  if (f.heating > 0) return;
+  const sg = sgOf(f), i = Math.floor((p.x - X0)/sg);
+  if (i < 0 || i >= N || Math.abs(p.y-CY)/K > f.w[i] + 1.5){ fmsg = '헛방! 쇠를 때려야 해요'; upd(); return; }
+  snap();
+  const rel = Math.abs(p.y-CY)/K / f.w[i], V0 = avg(f.w)*f.len;
+  const hot = f.temp > 0.3, power = hot ? 1.5 : 0.5, thin = rel > 0.45;
+  for (let j=i-6;j<=i+6;j++){
+    if (j < 0 || j >= N) continue;
+    const q = 1 - Math.abs(j-i)/7;
+    f.w[j] = thin ? Math.max(1.2, f.w[j] - power*q) : Math.min(24, f.w[j] + power*q*0.8);
+  }
+  f.len = clamp(V0/avg(f.w), 25, 80);
+  f.hits = (f.hits||0) + 1;
+  if (!hot && Math.random() < 0.35){ f.crack *= 0.95; (f.cracks = f.cracks||[]).push(i); fmsg = '쩍! 식은 쇠를 때려서 금이 갔다 (최대 내구 −5%)'; }
+  else fmsg = thin ? '땅! 얇아지면서 길어진다' : '땅! 넓어지면서 짧아진다';
+  flash = 1; sfx.clang(0, 0.8 + Math.random()*0.1);
+  for (let k=0;k<8;k++) sparks.push({x:p.x, y:p.y, vx:(Math.random()-0.5)*9, vy:-Math.random()*6, l:15+Math.random()*20});
+  upd();
+}
+function defaultName(s){ const st = calc(s);
+  const a = st.serr > 0.2 ? '상어이빨' : st.tip > 0.8 ? '바늘' : st.area > 0.75 ? '무쇠' : st.speed > 1.2 ? '바람' : '푸른';
+  return a + ({press:' 찍은검', cast:' 부은검', damascus:' 물결검'}[s.method] || ' 장검'); }
+function twice(b, msg){ if (b.dataset.arm) return true; b.dataset.arm = 1; b.textContent = msg; setTimeout(() => { delete b.dataset.arm; }, 3000); return false; }
+function snap(){ const f = S.forge; hist.push({wb: f.wb ? f.wb.slice() : undefined, w:f.w.slice(), len:f.len, pts:(f.pts||[]).slice(), crack:f.crack, cracks:(f.cracks||[]).slice(), cast:f.cast, flaw:f.flaw}); if (hist.length > 40) hist.shift(); }
+function guideAt(g, s){ // 안내 모양을 이 검의 칸 위치에 맞춰 읽기 (길이 차이도 반영)
+  return Array.from({length:N}, (_,i) => { const t = (i+0.5)/N*(s.len||60)/60; return t > 1 ? 0 : g.f(Math.min(1,t)); });
+}
+function upd(){
+  const f = S.forge; if (!f || !$('fstats')) return;
+  $('fstats').innerHTML = statsHTML(f);
+  $('fmsg').textContent = fmsg;
+  const g = GUIDES[S.guide];
+  $('ghint').textContent = g ? g.hint : '안내 끔 — 마음대로 만들기';
+  if (g && (f.method !== 'cast' || f.cast)){
+    const gw = guideAt(g, f), extra = Math.max(0, 60 - f.len)/60;
+    const fb = f.wb || f.w, diff = avg(f.w.map((w,i) => Math.abs((w + fb[i])/2 - gw[i]))) / W0 + extra*0.5;
+    const pct = Math.round(clamp(1 - diff*2.5, 0, 1)*100);
+    $('match').textContent = pct + '%';
+    $('mtxt').textContent = pct > 85 ? '거의 똑같아요!' : pct > 60 ? '비슷해지고 있어요. 점선에 더 맞춰 보세요.' : '점선(안내 모양)에 맞춰 보세요. 길이도 맞춰야 해요.';
+  } else { $('match').textContent = '—'; $('mtxt').textContent = ''; }
+}
+function bladePath(c, w, x0, seg, k, cy, wb){
+  wb = wb || w;
+  c.beginPath(); c.moveTo(x0, cy - w[0]*k);
+  for (let i=0;i<N;i++) c.lineTo(x0+(i+0.5)*seg, cy - w[i]*k);
+  c.lineTo(x0+N*seg+4, cy);
+  for (let i=N-1;i>=0;i--) c.lineTo(x0+(i+0.5)*seg, cy + wb[i]*k);
+  c.lineTo(x0, cy + wb[0]*k); c.closePath();
+}
+function rrect(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r, y); c.arcTo(x+w, y, x+w, y+h, r); c.arcTo(x+w, y+h, x, y+h, r); c.arcTo(x, y+h, x, y, r); c.arcTo(x, y, x+w, y, r); c.closePath(); }
+function drawSword(c, s, x0, seg, k, cy, handle=true){
+  const sg = Math.min(seg*(60/N)*(s.len||60)/60, (c.canvas.width - x0 - 8)/N);
+  const wb = s.wb || s.w, tipX = x0 + N*sg + 4, sc = k/2.5, el = s.elem && ELEMS[s.elem];
+  const gem = el ? el.col : '#b0283a';
+  const gold = (y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0,'#fff0a0'); g.addColorStop(0.45,'#d4a640'); g.addColorStop(1,'#7a5214'); return g; };
+  if (handle){
+    const gx = x0 - 6*sc;
+    // 손잡이: 가죽을 비스듬히 감은 모양
+    rrect(c, gx-104*sc, cy-8*sc, 98*sc, 16*sc, 6*sc); c.fillStyle = '#3a2416'; c.fill();
+    c.save(); rrect(c, gx-104*sc, cy-8*sc, 98*sc, 16*sc, 6*sc); c.clip();
+    c.strokeStyle = '#71492a'; c.lineWidth = 3.5*sc;
+    for (let x = gx-112*sc; x < gx; x += 9*sc){ c.beginPath(); c.moveTo(x, cy+9*sc); c.lineTo(x+8*sc, cy-9*sc); c.stroke(); }
+    c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(gx-104*sc, cy-7*sc, 98*sc, 4*sc);
+    c.restore();
+    // 손잡이 머리 (보석)
+    c.fillStyle = gold(cy-12*sc, cy+12*sc); c.beginPath(); c.arc(gx-110*sc, cy, 11*sc, 0, 7); c.fill();
+    c.fillStyle = gem; c.beginPath(); c.arc(gx-110*sc, cy, 4.5*sc, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(gx-111.5*sc, cy-1.5*sc, 1.5*sc, 0, 7); c.fill();
+    // 코등이: 끝이 휘어진 금빛 가로대
+    c.fillStyle = gold(cy-46*sc, cy+46*sc);
+    c.beginPath(); c.moveTo(gx-4*sc, cy-9*sc); c.quadraticCurveTo(gx-3*sc, cy-32*sc, gx-15*sc, cy-46*sc); c.quadraticCurveTo(gx+9*sc, cy-42*sc, gx+8*sc, cy-9*sc);
+    c.lineTo(gx+8*sc, cy+9*sc); c.quadraticCurveTo(gx+9*sc, cy+42*sc, gx-15*sc, cy+46*sc); c.quadraticCurveTo(gx-3*sc, cy+32*sc, gx-4*sc, cy+9*sc); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(80,50,10,.6)'; c.lineWidth = Math.max(0.5, sc); c.stroke();
+    c.fillStyle = gem; c.beginPath(); c.arc(gx+2*sc, cy, 4*sc, 0, 7); c.fill();
+  }
+  const steel = s.method === 'cast' ? ['#7d858e','#c3c9cf','#5c646d'] : s.method === 'press' ? ['#8e97a2','#dde2e7','#69737e'] : ['#a3afbc','#f5f8fb','#6b7682'];
+  // 1) 날 경사면 (가장 밝게 연마된 가장자리)
+  bladePath(c, s.w, x0, sg, k, cy, wb);
+  const eg = c.createLinearGradient(0, cy-W0*k, 0, cy+W0*k);
+  eg.addColorStop(0,'#ffffff'); eg.addColorStop(0.5, steel[1]); eg.addColorStop(1,'#dfe6ee');
+  c.fillStyle = eg; c.fill();
+  // 2) 몸통 (경사면 안쪽, 가운데에 등줄기)
+  const bev = w => Math.max(0, w - Math.min(w*0.42, 5.5));
+  const iw = s.w.map(bev), ib = wb.map(bev);
+  bladePath(c, iw, x0, sg, k, cy, ib);
+  const bg = c.createLinearGradient(0, cy-W0*k*0.7, 0, cy+W0*k*0.7);
+  bg.addColorStop(0, steel[0]); bg.addColorStop(0.47, steel[1]); bg.addColorStop(0.53, steel[2]); bg.addColorStop(1, steel[0]);
+  c.fillStyle = bg; c.fill();
+  c.save(); bladePath(c, s.w, x0, sg, k, cy, wb); c.clip();
+  if (s.method === 'damascus'){
+    c.strokeStyle = 'rgba(60,70,85,.33)'; c.lineWidth = Math.max(0.6, k*0.45);
+    const lines = 3 + (s.folds||5);
+    for (let j=-lines;j<=lines;j++){ c.beginPath();
+      for (let x=x0;x<tipX;x+=3) c.lineTo(x, cy + j*W0*k/lines + Math.sin(x/(17*sc+4) + j)*5*sc + Math.sin(x/(43*sc+6))*4*sc);
+      c.stroke(); }
+  }
+  if (s.method === 'press' || s.method === 'cast'){ // 빈틈·기포 점
+    const n = s.method==='cast' ? Math.round(50 + (1-(s.flaw||1))*500) : 90, sz = Math.max(0.6, (s.method==='cast' ? 1 : 0.6)*k);
+    c.fillStyle = 'rgba(50,55,60,.28)';
+    for (let i=0;i<n;i++){ const r = (Math.sin(i*91.7)+1)/2, q = (Math.sin(i*37.3)+1)/2; c.fillRect(x0 + r*N*sg, cy-W0*k + q*W0*k*2, sz, sz); }
+  }
+  if (s.opts && s.opts.fuller){ // 피홈
+    c.fillStyle = 'rgba(40,48,58,.4)'; c.fillRect(x0+2, cy-1.4*k, N*sg*0.55, 2.8*k);
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(x0+2, cy+1.4*k-1, N*sg*0.55, 1);
+  }
+  // 등줄기 (가운데 능선)
+  c.lineWidth = Math.max(0.6, k*0.35);
+  const ridge = (dy, col) => { c.strokeStyle = col; c.beginPath(); for (let i=0;i<N;i++) c.lineTo(x0+(i+0.5)*sg, cy + (wb[i]-s.w[i])*k/2 + dy); c.lineTo(tipX, cy); c.stroke(); };
+  ridge(-0.5, 'rgba(255,255,255,.55)'); ridge(0.8, 'rgba(40,50,60,.35)');
+  // 빛 반사 띠
+  const shine = c.createLinearGradient(x0, cy-W0*k, tipX, cy+W0*k);
+  shine.addColorStop(0.22,'rgba(255,255,255,0)'); shine.addColorStop(0.3,'rgba(255,255,255,.4)'); shine.addColorStop(0.38,'rgba(255,255,255,0)');
+  shine.addColorStop(0.62,'rgba(255,255,255,0)'); shine.addColorStop(0.66,'rgba(255,255,255,.22)'); shine.addColorStop(0.7,'rgba(255,255,255,0)');
+  c.fillStyle = shine; c.fillRect(x0, cy-W0*k-2, N*sg+8, 2*W0*k+4);
+  if (s.mat && s.mat !== 'iron'){ c.fillStyle = `rgba(${MATS[s.mat].rgb},.16)`; c.fillRect(x0, cy-W0*k-2, N*sg+8, 2*W0*k+4); }
+  if (el){ c.fillStyle = `rgba(${el.rgb},.2)`; c.fillRect(x0, cy-W0*k-2, N*sg+8, 2*W0*k+4); }
+  c.restore();
+  // 가장자리 날 선 (밝을수록 날카로움) + 테두리
+  bladePath(c, s.w, x0, sg, k, cy, wb); c.strokeStyle = 'rgba(30,38,48,.75)'; c.lineWidth = Math.max(0.7, k*0.4); c.stroke();
+  c.lineWidth = Math.max(0.6, k*0.4);
+  for (let i=1;i<N;i++){
+    const a = s.sh[i], col = `rgba(255,255,255,${0.25+0.7*a})`;
+    const xa = x0+(i-0.5)*sg, xb = x0+(i+0.5)*sg;
+    c.strokeStyle = col;
+    c.beginPath(); c.moveTo(xa, cy - s.w[i-1]*k + 0.6); c.lineTo(xb, cy - s.w[i]*k + 0.6); c.stroke();
+    c.beginPath(); c.moveTo(xa, cy + wb[i-1]*k - 0.6); c.lineTo(xb, cy + wb[i]*k - 0.6); c.stroke();
+  }
+  if (el){ c.save(); c.shadowColor = el.col; c.shadowBlur = 10 + 10*sc; c.strokeStyle = el.col; c.lineWidth = Math.max(1, k*0.5); c.globalAlpha = 0.8 + Math.sin(performance.now()/200)*0.2;
+    bladePath(c, s.w, x0, sg, k, cy, wb); c.stroke(); c.restore(); }
+  // 금 간 곳
+  c.strokeStyle = '#1a1a1a'; c.lineWidth = 1.5;
+  for (const i of (s.cracks||[])){ const x = x0+(i+0.5)*sg, w = s.w[Math.min(i,N-1)]*k;
+    c.beginPath(); c.moveTo(x, cy-w); c.lineTo(x+3, cy-w*0.6); c.lineTo(x-2, cy-w*0.3); c.lineTo(x+2, cy); c.stroke(); }
+}
+function heatGlow(f, a){
+  if (a <= 0.02) return;
+  bladePath(ctx, f.w, X0, sgOf(f), K, CY, f.wb);
+  ctx.fillStyle = `rgba(255,${Math.round(60+150*a)},${Math.round(20+40*a)},${0.25+0.6*a})`; ctx.fill();
+}
+function makeSand(){
+  const c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d');
+  g.fillStyle = '#7a6448'; g.fillRect(0,0,CW,CH);
+  for (let i=0;i<9000;i++){ const v = 90 + Math.random()*70; g.fillStyle = `rgba(${v+40},${v+20},${v-20},.35)`; g.fillRect(Math.random()*CW, Math.random()*CH, 2, 2); }
+  return c;
+}
+function loop(){
+  if (tab !== 'forge' || !S.forge || !cv || !document.body.contains(cv)) return;
+  const now = performance.now(), dt = clamp((now - lastT)/1000, 0, 0.1); lastT = now;
+  const f = S.forge, g = GUIDES[S.guide];
+  ctx.clearRect(0,0,CW,CH);
+  if (f.tool === 'draw'){ // 금형 판
+    ctx.fillStyle = '#2d3138'; ctx.fillRect(0,0,CW,CH); ctx.strokeStyle = 'rgba(255,255,255,.06)';
+    for (let x=0;x<CW;x+=20){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,CH); ctx.stroke(); }
+    for (let y=0;y<CH;y+=20){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(CW,y); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(0, CY-0.5, CW, 1);
+  }
+  if (f.tool === 'cast'){
+    ctx.drawImage(sand || (sand = makeSand()), 0, 0);
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, CY-0.5, CW, 1);
+  }
+  if (f.tool === 'hammer'){ // 모루
+    ctx.fillStyle = '#2b2b30'; ctx.fillRect(X0-10, CY+62, 700, 30); ctx.fillStyle = '#3a3a42'; ctx.fillRect(X0-10, CY+62, 700, 6);
+    if (f.heating > 0){ f.heating -= dt; f.temp = Math.min(1, f.temp + dt*1.2); if (f.heating <= 0){ f.heating = 0; fmsg = '빨갛게 달궈졌다! 두드리세요'; upd(); } }
+    else f.temp = Math.max(0, f.temp - dt*0.07);
+    const t = $('temp'); if (t) t.textContent = f.temp > 0.6 ? '쇠: 뜨거움 (잘 펴짐)' : f.temp > 0.3 ? '쇠: 식는 중' : '쇠: 식었음! 금 갈 위험';
+  }
+  if (f.tool !== 'cast' || f.cast) drawSword(ctx, f, X0, SEG, K, CY);
+  else { ctx.fillStyle = '#b08a3e'; ctx.fillRect(X0-16, CY-38, 12, 76); }
+  if (f.tool === 'hammer') heatGlow(f, f.heating > 0 ? f.temp : f.temp*0.9);
+  if (pour > 0){ heatGlow(f, pour); pour = Math.max(0, pour - dt*0.6); }
+  if (flash > 0) flash = Math.max(0, flash - dt*4);
+  // 그리는 중인 선
+  const ink = f.tool === 'cast' ? '59,42,23' : '120,220,255';
+  if (stroke){
+    ctx.strokeStyle = `rgb(${ink})`; ctx.lineWidth = 4; ctx.beginPath(); stroke.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y)); ctx.stroke();
+    if (f.sym !== false){ ctx.strokeStyle = `rgba(${ink},.45)`; ctx.beginPath(); stroke.forEach((p,i) => { const y = 2*CY - p.y; i ? ctx.lineTo(p.x,y) : ctx.moveTo(p.x,y); }); ctx.stroke(); }
+  }
+  if (ghost){ ghost.l -= dt; if (ghost.l <= 0) ghost = null; else { // 보정 전 선이 흐려지며 사라짐
+    ctx.strokeStyle = `rgba(${ink},${ghost.l*0.6})`; ctx.lineWidth = 2; ctx.beginPath(); ghost.pts.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y)); ctx.stroke(); } }
+  // 안내 점선
+  if (g){
+    const gw = Array.from({length:N}, (_,i) => g.f(i/(N-1)));
+    ctx.setLineDash([7,6]); ctx.strokeStyle = f.tool==='cast' ? 'rgba(255,240,200,.85)' : 'rgba(255,138,61,.9)'; ctx.lineWidth = 2;
+    bladePath(ctx, gw, X0, SEG*60/N, K, CY); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // 조절점
+  if (f.tool === 'points'){
+    const sg = sgOf(f);
+    PT_T.forEach((t,k) => { const x = X0 + (t*(N-1)+0.5)*sg, y = CY - f.pts[k]*K;
+      ctx.fillStyle = drag && drag.k===k ? '#fff' : '#ff8a3d'; ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill(); });
+    const tx = X0 + N*sg + 4;
+    ctx.fillStyle = drag && drag.len ? '#fff' : '#ff8a3d'; ctx.fillRect(tx-8, CY+20, 16, 16);
+    ctx.fillStyle = '#efe4d6'; ctx.font = '13px sans-serif'; ctx.fillText('↔ 길이', tx-22, CY+52);
+  }
+  // 불꽃
+  sparks = sparks.filter(p => (p.l -= 1) > 0);
+  for (const p of sparks){ p.x += p.vx; p.y += p.vy; p.vy += 0.3;
+    ctx.fillStyle = `rgba(255,${150+p.l*3},60,${p.l/35})`; ctx.fillRect(p.x, p.y, 3, 3); }
+  // 망치
+  if (f.tool === 'hammer' && mouse){
+    ctx.save(); ctx.translate(mouse.x, mouse.y); ctx.rotate(flash > 0 ? 0 : -0.5);
+    ctx.fillStyle = '#6b4a2b'; ctx.fillRect(-4, -8, 8, -60);
+    ctx.fillStyle = '#555c66'; ctx.fillRect(-20, -22, 40, 20); ctx.fillStyle = '#7d8590'; ctx.fillRect(-20, -22, 40, 5);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 4, 0, 7); ctx.stroke();
+  }
+  raf = requestAnimationFrame(loop);
+}
+
+/* ---------- 소리 ---------- */
+let AC = null;
+const SILENT = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
+let silentEl = null;
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){} // 아이폰 무음 스위치에도 소리 나게
+function unlockAudio(){ // 누르는 순간에 소리 장치를 깨워 둠 (안 그러면 브라우저가 소리를 막음)
+  if (S.mute) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume();
+        const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0); } catch(e){}
+  try { if (!silentEl) silentEl = new Audio(SILENT); silentEl.currentTime = 0; const pr = silentEl.play(); if (pr) pr.catch(() => {}); } catch(e){}
+}
+function soundState(){ return S.mute ? '소리 꺼짐' : !AC ? '소리 켜짐' : AC.state === 'running' ? '소리 켜짐 ✓' : '소리 막힘 (눌러 보세요)'; }
+document.addEventListener('pointerdown', unlockAudio, true);
+document.addEventListener('keydown', unlockAudio, true);
+document.addEventListener('touchend', unlockAudio, true);
+document.addEventListener('click', unlockAudio, true);
+function ac(){ if (S.mute || !AC) return null; if (AC.state === 'suspended') AC.resume(); return AC; }
+function tone(freq, t0, dur, type='sine', vol=0.2, slide=0){
+  const a = ac(); if (!a) return; const t = a.currentTime + t0;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq*slide), t+dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.008); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function noise(t0, dur, vol=0.2, hp=1000, lp=12000){
+  const a = ac(); if (!a) return; const t = a.currentTime + t0;
+  const buf = a.createBuffer(1, Math.ceil(a.sampleRate*dur), a.sampleRate), d = buf.getChannelData(0);
+  for (let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/d.length, 3);
+  const src = a.createBufferSource(), h = a.createBiquadFilter(), l = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; h.type = 'highpass'; h.frequency.value = hp; l.type = 'lowpass'; l.frequency.value = lp; g.gain.value = vol;
+  src.connect(h).connect(l).connect(g).connect(a.destination); src.start(t);
+}
+const arp = (notes, t0, gap, type, vol, len=0.35) => notes.forEach((f,i) => { tone(f, t0+i*gap, len, type, vol); tone(f*2, t0+i*gap, len*0.7, 'sine', vol*0.6); });
+const sfx = {
+  clang(t0=0, p=1){ noise(t0, 0.08, 0.35, 2000); tone(1750*p, t0, 0.45, 'sine', 0.13); tone(2630*p, t0, 0.3, 'sine', 0.08); tone(880*p, t0, 0.2, 'triangle', 0.08); },
+  mid(){ arp([523,659,784,1047], 0, 0.06, 'square', 0.05); for (let i=0;i<5;i++) tone(2200+Math.random()*2000, 0.25+i*0.04, 0.12, 'sine', 0.04); },
+  big(){ noise(0, 0.3, 0.15, 3000); arp([523,659,784,1047,1319,1568], 0, 0.055, 'square', 0.06);
+         [1047,1319,1568].forEach(f => tone(f, 0.38, 0.7, 'triangle', 0.07)); for (let i=0;i<10;i++) tone(2000+Math.random()*3000, 0.35+i*0.04, 0.15, 'sine', 0.045); },
+  jackpot(){ noise(0, 0.5, 0.25, 1500); tone(80, 0, 0.5, 'sine', 0.4, 0.5);
+         arp([392,523,659,784,1047,1319,1568,2093], 0.05, 0.05, 'square', 0.06);
+         [523,659,784,1047].forEach(f => tone(f, 0.5, 1.4, 'triangle', 0.08)); [1047,1319,1568,2093].forEach(f => tone(f, 0.5, 1.2, 'sawtooth', 0.025));
+         for (let i=0;i<24;i++) tone(1800+Math.random()*3500, 0.45+i*0.045, 0.18, 'sine', 0.04); },
+  fail(){ tone(140, 0, 0.35, 'sine', 0.35, 0.4); noise(0, 0.25, 0.25, 80, 600); },
+  crack(){ this.fail(); noise(0.12, 0.18, 0.3, 3000); tone(300, 0.12, 0.2, 'sawtooth', 0.06, 0.5); },
+  disaster(){ tone(70, 0, 0.6, 'sine', 0.45, 0.5); noise(0, 0.4, 0.3, 60, 500);
+         [392,370,349,294].forEach((f,i) => tone(f, 0.15+i*0.28, i===3?0.9:0.3, 'sawtooth', 0.09, i===3?0.85:1)); },
+  destroy(){ tone(60, 0, 0.7, 'sine', 0.5, 0.4); for (let i=0;i<14;i++) noise(i*0.035, 0.2, 0.2, 2500+Math.random()*4000);
+         for (let i=0;i<8;i++) tone(2500+Math.random()*3000, 0.05+i*0.05, 0.25, 'sine', 0.05, 0.7); [330,247,165].forEach((f,i) => tone(f, 0.5+i*0.25, 0.4, 'triangle', 0.08)); },
+  coin(){ tone(1568, 0, 0.12, 'square', 0.06); tone(2093, 0.08, 0.35, 'square', 0.06); tone(2637, 0.08, 0.3, 'sine', 0.05); },
+  hit(){ noise(0, 0.06, 0.15, 800, 5000); tone(220, 0, 0.08, 'triangle', 0.08, 0.6); },
+  hurt(){ tone(160, 0, 0.15, 'sawtooth', 0.06, 0.6); },
+  pour(){ noise(0, 0.9, 0.12, 200, 1500); tone(90, 0, 0.6, 'sine', 0.1, 1.5); },
+};
+
+/* ---------- 돈 팡팡 ---------- */
+function textPop(txt, col){
+  const t = document.createElement('div'); t.className = 'mpop'; t.textContent = txt; t.style.color = col;
+  t.style.left = innerWidth/2+'px'; t.style.top = innerHeight*0.4+'px'; t.style.fontSize = '40px'; $('fxl').appendChild(t);
+  const an = t.animate([{transform:'translate(-50%,-50%) scale(.2)', opacity:0}, {transform:'translate(-50%,-50%) scale(1.3)', opacity:1, offset:.15},
+    {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.75}, {transform:'translate(-50%,-120%) scale(1)', opacity:0}], {duration:2800, easing:'ease-out'});
+  an.onfinish = () => t.remove();
+}
+function moneyPop(d, r){ // d: 늘어난(줄어든) 냥, r: 터질 자리 (화면 좌표 사각형)
+  if (!d) return;
+  const L = $('fxl'), cx = r ? r.left + r.width/2 : innerWidth/2, cy = r ? r.top + r.height/2 : innerHeight/2;
+  const t = document.createElement('div'); t.className = 'mpop';
+  t.textContent = (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString() + '냥'; t.style.left = cx+'px'; t.style.top = cy+'px';
+  t.style.color = d > 0 ? '#ffe066' : '#ff7070'; if (Math.abs(d) >= 1000000) t.style.fontSize = '58px';
+  L.appendChild(t);
+  const an = t.animate([{transform:'translate(-50%,-50%) scale(.2)', opacity:0}, {transform:'translate(-50%,-90%) scale(1.5)', opacity:1, offset:.2},
+    {transform:'translate(-50%,-120%) scale(1)', opacity:1, offset:.65}, {transform:'translate(-50%,-220%) scale(.9)', opacity:0}], {duration:2000, easing:'ease-out'});
+  an.onfinish = () => t.remove();
+  if (d > 0){
+    const n = Math.min(60, 10 + Math.round(Math.log10(d)*6));
+    for (let i=0;i<n;i++){
+      const c = document.createElement('div'); c.className = 'coin'; c.style.left = cx+'px'; c.style.top = cy+'px'; L.appendChild(c);
+      const a = -Math.PI/2 + (Math.random()-0.5)*2.4, v = 120 + Math.random()*260, dx = Math.cos(a)*v, dy = Math.sin(a)*v;
+      const ca = c.animate([{transform:'translate(0,0) scale(.6) rotateY(0deg)'}, {transform:`translate(${dx}px,${dy}px) scale(1) rotateY(360deg)`, offset:.45},
+        {transform:`translate(${dx*1.3}px,${dy+260}px) scale(.8) rotateY(720deg)`, opacity:0}], {duration:1100 + Math.random()*700, delay:Math.random()*200, easing:'cubic-bezier(.2,.7,.4,1)'});
+      ca.onfinish = () => c.remove();
+    }
+    [0, 130, 260, 420].forEach(ms => setTimeout(() => sfx.coin(), ms));
+  }
+}
+
+/* ---------- 강화 연출 ---------- */
+let E = null; // 강화 화면 그림 상태
+const ECW = 620, ECH = 240;
+const TIER = {
+  jackpot: {t:'초대박!!', col:'rainbow'}, big: {t:'대박!', col:'#ffd75e'}, mid: {t:'중박', col:'#ffe9a8'},
+  fail: {t:'실패…', col:'#c8c8c8'}, crack: {t:'쩍! 금이 갔다', col:'#ff8080'}, disaster: {t:'개망함…', col:'#ff4d4d'}, destroy: {t:'와장창! 파괴', col:'#ff3030'}};
+function enhStage(s){
+  const keep = E && E.s === s ? E : null;
+  E = {s, t:0, seq:null, parts: keep ? keep.parts : [], rings: keep ? keep.rings : [], shake:0, glow: keep ? keep.glow : 0, flash:0, dark:0,
+       glowCol: keep ? keep.glowCol : '255,220,120', text: keep ? keep.text : null, broken:false, last:performance.now()};
+  const me = E;
+  const loop = now => { const c = $('ecv'); if (!c || E !== me) return; const dt = clamp((now-E.last)/1000, 0, 0.05); E.last = now; drawEnh(c.getContext('2d'), dt); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+function eBurst(x, y, n, cols, spd=420, grav=700, size=3){
+  for (let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, v = spd*(0.3+Math.random()*0.9);
+    E.parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - spd*0.35, l:0.6+Math.random()*0.7, col:cols[i%cols.length], sz:size*(0.6+Math.random()*0.8), grav}); }
+}
+const RAINBOW = ['#ff5a5a','#ffb03a','#fff04a','#6aff7a','#5ad0ff','#9a7aff','#ff7ae0','#ffffff'];
+function reveal(q, hitX, ay){
+  const r = q.r, tier = r.tier, el = r.elem && ELEMS[r.elem];
+  const d = q.delta, money = d ? `${d>0?'+':'−'}${Math.abs(d).toLocaleString()}냥` : '';
+  let sub = '';
+  if (tier === 'jackpot'){
+    E.glowCol = el ? el.rgb : '255,240,200'; E.glow = 1.4; E.shake = 24; E.flash = 1;
+    eBurst(hitX, ay-10, 260, el ? [el.col, ...RAINBOW] : RAINBOW, 760, 300, 4.5);
+    for (let i=0;i<6;i++) E.rings.push({x:hitX, y:ay, r:10, l:0.8+i*0.2, col: i%2 ? '255,255,255' : (el ? el.rgb : '255,215,120'), d:i*0.1});
+    sub = (el ? `${el.e} ${el.n} 속성이 깃들었다! · ` : '') + r.ks.map(k => OPTS[k].n).join(' + ');
+    sfx.jackpot();
+  } else if (tier === 'big'){
+    E.glowCol = '255,225,130'; E.glow = 1.1; E.shake = 16; eBurst(hitX, ay-10, 170, ['#fff6c8','#ffd75e','#ffb02e','#ffffff'], 640, 360, 4);
+    for (let i=0;i<4;i++) E.rings.push({x:hitX, y:ay, r:10, l:0.7+i*0.2, col:'255,215,120', d:i*0.1});
+    sub = `${OPTS[r.ks[0]].n} ${2 + (r.bonus||0)}단계 한 번에!`; sfx.big();
+  } else if (tier === 'mid'){
+    const all = OPTS[r.ks[0]].all; E.glowCol = all ? '255,225,130' : '190,150,255'; E.glow = 0.8; E.shake = 10;
+    eBurst(hitX, ay-10, 90, all ? ['#fff6c8','#ffd75e','#ffffff'] : ['#e6d0ff','#b48cff','#ffffff'], 520, 400, 3.5);
+    for (let i=0;i<2;i++) E.rings.push({x:hitX, y:ay, r:10, l:0.6+i*0.2, col: all ? '255,215,120' : '190,150,255', d:i*0.12});
+    sub = OPTS[r.ks[0]].n + (all ? ' · 어디서나' : ' · 상황따라'); sfx.mid();
+  } else if (tier === 'destroy'){
+    E.broken = true; E.shake = 28; E.dark = 0.8; E.flash = 0.6;
+    for (let i=0;i<40;i++) E.parts.push({x:150 + Math.random()*360, y:ay + (Math.random()-0.5)*20, vx:(Math.random()-0.4)*500, vy:-150-Math.random()*400, l:1.6, col:'#c9d2dc', sz:3+Math.random()*6, grav:900, shard:true, rot:Math.random()*6});
+    sub = '검이 산산조각 났다'; sfx.destroy();
+  } else {
+    const smoke = n => { for (let i=0;i<n;i++) E.parts.push({x:hitX+(Math.random()-0.5)*90, y:ay-5, vx:(Math.random()-0.5)*60, vy:-30-Math.random()*50, l:1.3, col:'rgba(120,120,120,.6)', sz:6+Math.random()*9, grav:-20, smoke:true}); };
+    if (tier === 'fail'){ E.shake = 5; smoke(25); sub = '기회만 날아갔다'; sfx.fail(); }
+    if (tier === 'crack'){ E.shake = 12; E.glowCol = '255,70,70'; E.glow = 0.8; smoke(20); eBurst(hitX, ay, 20, ['#ff6b6b','#ffd0d0'], 300); sub = '최대 내구 −8%'; sfx.crack(); }
+    if (tier === 'disaster'){ E.shake = 26; E.dark = 0.7; E.glowCol = '255,40,40'; E.glow = 1; smoke(45); eBurst(hitX, ay, 40, ['#ff4040','#802020','#ffaaaa'], 380);
+      sub = r.lost ? `${OPTS[r.lost].n} 효과가 날아갔다 + 금` : '크게 금이 갔다'; sfx.disaster(); }
+  }
+  if (r.bonus) sub += ` · 낮은 확률 보너스 +${r.bonus}단계!`;
+  E.text = {main:TIER[tier].t, sub, money, d, col:TIER[tier].col, t:0};
+  const cv2 = $('ecv'); if (cv2 && d) setTimeout(() => moneyPop(d, cv2.getBoundingClientRect()), 250);
+}
+function drawEnh(c, dt){
+  const s = E.s; E.t += dt;
+  const ax = 150, ay = 150, sg = Math.min(6*(60/N)*(s.len||60)/60, (ECW-ax-10)/N), hitX = ax + N*sg*0.5;
+  c.save(); c.clearRect(0,0,ECW,ECH);
+  if (E.shake > 0){ c.translate((Math.random()-0.5)*E.shake, (Math.random()-0.5)*E.shake); E.shake = Math.max(0, E.shake - dt*40); }
+  // 화로 불빛
+  const fl = 0.75 + Math.sin(E.t*7)*0.08 + Math.sin(E.t*13)*0.05;
+  const bg = c.createRadialGradient(ECW/2, ECH+40, 20, ECW/2, ECH+40, 420);
+  bg.addColorStop(0, `rgba(255,120,40,${0.55*fl})`); bg.addColorStop(0.5, 'rgba(90,35,15,.6)'); bg.addColorStop(1, '#140e0b');
+  c.fillStyle = bg; c.fillRect(-30,-30,ECW+60,ECH+60);
+  if (Math.random() < 0.15) E.parts.push({x:Math.random()*ECW, y:ECH, vx:(Math.random()-0.5)*30, vy:-60-Math.random()*60, l:1.5, col:'#ff9a40', sz:2, grav:-10});
+  // 모루
+  c.fillStyle = '#2a2a30'; c.beginPath(); c.moveTo(100, ay+20); c.lineTo(560, ay+20); c.lineTo(520, ay+45); c.lineTo(140, ay+45); c.fill();
+  c.fillRect(250, ay+45, 160, 40); c.fillStyle = '#44444c'; c.fillRect(100, ay+18, 460, 5);
+  // 검
+  if (!E.broken){
+    drawSword(c, s, ax, 6, 1.0, ay);
+    if (E.glow > 0){ c.save(); c.globalCompositeOperation = 'lighter'; bladePath(c, s.w, ax, sg, 1.0, ay, s.wb); c.fillStyle = `rgba(${E.glowCol},${Math.min(1,E.glow)*0.7})`; c.fill(); c.restore(); E.glow = Math.max(0, E.glow - dt*0.7); }
+  } else { c.fillStyle = '#5b3a22'; c.fillRect(ax-40, ay-3, 34, 6); }
+  // 망치 + 순서
+  let hammerA = 0.9;
+  if (E.seq){
+    const q = E.seq, t = (E.t - q.t0);
+    const k = Math.floor(t/0.32), u = (t % 0.32)/0.32;
+    if (k < 3){
+      hammerA = u < 0.65 ? lerp(0.5, 1.4, ease(u/0.65)) : lerp(1.4, -0.1, (u-0.65)/0.35);
+      if (!q.hit[k] && u > 0.9){ q.hit[k] = true; E.shake = 6 + k*2;
+        const hot = k === 2 && q.r.tier === 'jackpot'; // 초대박은 세 번째 망치에서 무지개 불똥이 미리 튐
+        eBurst(hitX, ay-8, 26+k*10, hot ? RAINBOW : ['#fff3b0','#ffb347','#ff7a1a','#ffd75e'], 380+k*80);
+        E.rings.push({x:hitX, y:ay, r:6, l:0.4, col:'255,200,120'}); sfx.clang(0, 1 + k*0.06); }
+    } else if (!q.done){
+      q.done = true; hammerA = -0.1; reveal(q, hitX, ay);
+      setTimeout(() => { E && (E.seq = null); q.after(); }, q.r.tier === 'destroy' ? 1800 : q.r.tier === 'jackpot' ? 1500 : 900);
+    } else hammerA = -0.1;
+  }
+  c.save(); c.translate(hitX + 120, ay - 40); c.rotate(hammerA);
+  c.fillStyle = '#6b4a2b'; c.fillRect(-120, -5, 120, 10);
+  c.fillStyle = '#5b626d'; c.fillRect(-150, -24, 34, 48); c.fillStyle = '#8d96a3'; c.fillRect(-150, -24, 34, 7);
+  c.restore();
+  // 고리 빛
+  E.rings = E.rings.filter(r => { if (r.d > 0){ r.d -= dt; return true; } r.l -= dt; return r.l > 0; });
+  for (const r of E.rings){ if (r.d > 0) continue; r.r += dt*560; c.strokeStyle = `rgba(${r.col},${Math.min(1, r.l*1.6)})`; c.lineWidth = 4; c.beginPath(); c.ellipse(r.x, r.y, r.r, r.r*0.45, 0, 0, 7); c.stroke(); }
+  // 불똥 · 파편 · 연기
+  E.parts = E.parts.filter(p => (p.l -= dt) > 0);
+  for (const p of E.parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.vy += p.grav*dt; p.vx *= 0.99;
+    c.globalAlpha = Math.min(1, p.l*1.5);
+    if (p.shard){ p.rot += dt*8; c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.col; c.beginPath(); c.moveTo(-p.sz, 0); c.lineTo(0, -p.sz*0.5); c.lineTo(p.sz, p.sz*0.4); c.fill(); c.restore(); continue; }
+    c.globalCompositeOperation = p.smoke ? 'source-over' : 'lighter';
+    c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.sz, 0, 7); c.fill(); }
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  // 화면 번쩍 / 어두워짐
+  if (E.flash > 0){ c.fillStyle = `rgba(255,255,255,${E.flash*0.7})`; c.fillRect(-30,-30,ECW+60,ECH+60); E.flash = Math.max(0, E.flash - dt*2.5); }
+  if (E.dark > 0){ c.fillStyle = `rgba(60,0,0,${E.dark*0.6})`; c.fillRect(-30,-30,ECW+60,ECH+60); E.dark = Math.max(0, E.dark - dt*0.5); }
+  // 결과 글자 + 값 오르는 숫자
+  if (E.text){ const T = E.text; T.t += dt; const big = T.main === '초대박!!' ? 1.35 : 1;
+    const sc = (T.t < 0.15 ? 0.5 + T.t/0.15*0.7 : Math.max(1, 1.2 - (T.t-0.15))) * big;
+    c.save(); c.translate(ECW/2, 58); c.scale(sc, sc); c.textAlign = 'center';
+    c.font = 'bold 40px sans-serif'; c.lineWidth = 7; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(T.main, 0, 0);
+    if (T.col === 'rainbow'){ const g = c.createLinearGradient(-110, 0, 110, 0); RAINBOW.slice(0,7).forEach((col,i) => g.addColorStop(((i/6) + E.t*0.6) % 1, col)); c.fillStyle = g; }
+    else c.fillStyle = T.col;
+    c.fillText(T.main, 0, 0);
+    c.font = 'bold 18px sans-serif'; c.lineWidth = 5; c.strokeText(T.sub, 0, 28); c.fillStyle = '#fff'; c.fillText(T.sub, 0, 28);
+    c.restore();
+    if (T.money){ const u = clamp(T.t/0.9, 0, 1), shown = Math.round(T.d*ease(u));
+      const txt = `${shown>=0?'+':'−'}${Math.abs(shown).toLocaleString()}냥`;
+      c.save(); c.textAlign = 'center'; c.font = `bold ${T.d > 0 ? 30 : 24}px sans-serif`; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.75)';
+      const y = 215 - Math.min(20, T.t*30); c.strokeText(txt, ECW/2, y); c.fillStyle = T.d > 0 ? '#ffe066' : '#ff7070'; c.fillText(txt, ECW/2, y); c.restore(); }
+    if (T.t > 4) E.text = null; }
+  c.restore();
+}
+
+/* ---------- 강화 ---------- */
+let enhLog = [];
+const pct = x => (x*100 < 1 && x > 0 ? (x*100).toFixed(1) : Math.round(x*100)) + '%';
+function rEnh(){
+  const el = $('tab-enh'), s = cur();
+  if (!s){ el.innerHTML = `<div class="panel">들고 있는 검이 없어요. 대장간에서 먼저 만들어 주세요.${enhLog.length ? '<div class="log" style="margin-top:10px;height:130px">'+enhLog.join('<br>')+'</div>' : ''}</div>`; return; }
+  const left = maxTries(s) - s.tries, od = left ? enhOdds(s) : null;
+  const rc = reforgeCost(s), rm = s.mat || 'iron', canRe = needsReforge(s) && S.gold >= rc && (S.mats[rm]||0) >= 1;
+  let oddsHTML = '';
+  if (od){
+    const R = od.rate/100, F = 1 - R;
+    const rows = [['초대박', R*od.jack, 'rainbow'], ['대박', R*od.big, '#ffd75e'], ['중박', R*(1-od.jack-od.big), '#ffe9a8'],
+      ['실패', F*(1-od.destroy-od.disaster-od.crack), '#9a9a9a'], ['금 감', F*od.crack, '#ff8080'], ['개망함', F*od.disaster, '#ff4d4d'], ['파괴', F*od.destroy, '#c00000']];
+    const sturdy = od.F < 0.15 ? ['아주 튼튼함', 'var(--good)'] : od.F < 0.35 ? ['보통', '#cfd8e3'] : od.F < 0.6 ? ['위태로움', '#ffb27a'] : ['아슬아슬!', 'var(--bad)'];
+    oddsHTML = `<p style="margin:6px 0">이 검의 튼튼함: <b style="color:${sturdy[1]}">${sturdy[0]}</b> <span class="dim">(얇거나 뾰족하거나 금 간 검은 부서지기 쉬워요)</span></p>
+      <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0">${rows.map(r => `<i title="${r[0]}" style="flex:${Math.max(r[1],0.0001)};background:${r[2]==='rainbow'?'linear-gradient(90deg,#ff5a5a,#fff04a,#5ad0ff,#ff7ae0)':r[2]}"></i>`).join('')}</div>
+      <div class="mini" style="display:grid;grid-template-columns:repeat(4,auto);gap:2px 12px">${rows.map(r => `<span><b style="color:${r[2]==='rainbow'?'#ffd75e':r[2]}">${r[0]}</b> ${pct(r[1])}</span>`).join('')}</div>`;
+  }
+  el.innerHTML = `<div class="row">
+    <div class="panel col" style="flex:1.4"><h2>${s.name}</h2><canvas id="ecv" width="${ECW}" height="${ECH}" style="width:100%;border-radius:10px;display:block"></canvas>
+      <div style="margin-top:8px">${optTags(s)}</div><div style="margin-top:8px">${statsHTML(s)}</div></div>
+    <div class="panel col"><h2>강화</h2>
+      <p>남은 기회: <b>${left}</b> / ${maxTries(s)} <span class="dim">(기본 10번 + 실전 단련 ${s.extra||0}/${EXTRA_MAX} — 우두머리를 잡을 때마다 +1)</span></p>
+      <p style="margin-bottom:0">다음 성공 확률</p><div class="rate">${od ? Math.round(od.rate)+'%' : '끝'}</div>${od && od.mood ? `<p style="margin:2px 0;color:${od.mood>0?'#8fe88f':'#ff7070'}">🎭 변덕스러운 자아가 ${od.mood>0?'기분이 좋아요 (확률 ↑)':'심술 났어요 (확률 ↓)'}</p>` : ''}
+      ${od ? `<p style="margin:4px 0;color:#ffd75e">확률이 낮을수록 성공하면 더 세게: ${od.bonus ? `효과 <b>+${od.bonus}단계</b> 보너스 · ` : ''}초대박 <b>×${(1+3*od.risk).toFixed(1)}</b> · 대박 <b>×${(1+2*od.risk).toFixed(1)}</b></p>` : ''}
+      ${oddsHTML}
+      <p class="dim">성공하면 효과가 <b>무작위</b>로 붙어요. 뒤로 갈수록 성공은 어렵지만 한 번 붙으면 훨씬 세게 붙어요. 대박은 2단계, 초대박은 좋은 효과 + 아주 드문 <b>원소 속성</b>까지!<br>
+      실패하면 금이 가거나, 붙은 효과가 날아가거나(개망함), 최악엔 검이 <span style="color:var(--bad)">부서져요</span>. 뒤로 갈수록 초대박도 파괴도 늘어나요.</p>
+      <button class="big on" id="doEnh" ${left?'':'disabled'}>망치질!</button>
+      <button class="big" id="doRe" ${canRe?'':'disabled'} title="금·기포·닳은 것을 고쳐요. 붙은 효과 하나가 40% 확률로 1단계 약해져요">다시 벼리기</button>
+      <p class="mini">다시 벼리기: ${rc.toLocaleString()}냥 + ${MATS[rm].n} 1개 → 금·기포·닳은 것을 고쳐 튼튼하게. 대신 40% 확률로 붙은 효과 하나가 1단계 약해져요.
+      ${needsReforge(s) ? '' : '<br>지금은 고칠 곳이 없어요.'}${needsReforge(s) && (S.mats[rm]||0) < 1 ? `<br><span style="color:var(--bad)">${MATS[rm].n}이(가) 없어요 (상점에서 사세요)</span>` : ''}</p>
+      <div class="log" id="elog" style="margin-top:10px;height:130px">${enhLog.join('<br>')}</div>
+    </div></div>
+    <div class="panel"><h2>원소 속성 (초대박에서만, 아주 드묾)</h2><div class="cards">${Object.values(ELEMS).map(o =>
+      `<div class="card"><b style="color:${o.col}">${o.e} ${o.n}</b><p class="dim">${o.d}</p></div>`).join('')}</div></div>
+    <div class="panel"><h2>자아 도감</h2><p class="dim">검을 다 만들면 자아가 깃들지 정해져요. 전통 단조 100% · 다마스쿠스 60% · 주조 15% · 프레스 5%, 좋은 재료일수록 더 잘 깃들어요. 성격은 <b>검 모양</b>이 정해요.</p>
+      <div class="cards">${Object.values(EGO_KINDS).map(k => `<div class="card"><b style="color:${k.col}">${k.e} ${k.n}</b><p class="dim">모양: ${k.why}<br>${k.eff}</p></div>`).join('')}</div></div>
+    <div class="panel"><h2>효과 도감</h2><div class="cards">${Object.values(OPTS).map(o =>
+      `<div class="card"><b>${o.n}</b> <span class="tag ${o.all?'all':'sit'}">${o.all?'어디서나':'상황따라'}</span><p class="dim">${o.d}</p></div>`).join('')}</div></div>`;
+  enhStage(s);
+  $('doRe').onclick = () => {
+    if (E.seq || !canRe) return;
+    const before = appraise(s).v, r0 = $('ecv').getBoundingClientRect();
+    S.gold -= rc; S.mats[rm]--; moneyPop(-rc, $('doRe').getBoundingClientRect());
+    const r = reforge(s); const st = calc(s); s.dur = st.maxDur;
+    const d = appraise(s).v - before;
+    E.glowCol = '120,200,255'; E.glow = 1; E.shake = 8; sfx.clang(); setTimeout(() => sfx.mid(), 150);
+    eBurst(r0 ? 300 : 300, 150, 80, ['#bfe6ff','#7fc8ff','#ffffff'], 480, 400, 3.5);
+    E.text = {main:'다시 벼렸다!', sub: r.lost ? `금·기포가 사라졌다 · 대신 ${OPTS[r.lost].n} 1단계 약해짐` : '금·기포가 사라지고 튼튼해졌다', money: d ? 1 : '', d, col:'#9fd8ff', t:0};
+    enhLog.unshift(`<span class="f">다시 벼리기 → 튼튼해짐${r.lost ? ` (${OPTS[r.lost].n} 약해짐)` : ''}${d ? ` (감정가 ${d>0?'+':'−'}${Math.abs(d).toLocaleString()}냥)` : ''}</span>`);
+    save(); setTimeout(() => { if (tab === 'enh') render(); }, 1200);
+  };
+  $('doEnh').onclick = () => {
+    if (E.seq) return;
+    $('doEnh').disabled = true;
+    const before = appraise(s).v;
+    const r = enhance(s);
+    const st = calc(s); s.dur = Math.min(s.dur ?? st.maxDur, st.maxDur);
+    const d = r.tier === 'destroy' ? -before : appraise(s).v - before;
+    const ds = d ? ` (${d>0?'+':'−'}${Math.abs(d).toLocaleString()}냥)` : '';
+    const what = r.tier === 'jackpot' ? (r.elem ? `${ELEMS[r.elem].n} 속성 + ` : '') + r.ks.map(k => OPTS[k].n).join(' + ')
+               : r.tier === 'big' ? `${OPTS[r.ks[0]].n} ×2` : r.tier === 'mid' ? OPTS[r.ks[0]].n
+               : r.tier === 'disaster' ? (r.lost ? `${OPTS[r.lost].n} 날아감` : '크게 금 감') : '';
+    const cls = r.ok ? 'g' : 'b';
+    enhLog.unshift(`<span class="${cls}">${s.tries}번째: ${TIER[r.tier].t}${what ? ' → '+what : ''}${r.bonus ? ` (보너스 +${r.bonus}단계)` : ''}${ds}</span>`);
+    enhLog = enhLog.slice(0, 14);
+    E.seq = {t0: E.t, hit:[], r, delta:d, after: () => {
+      if (r.tier === 'destroy'){ S.swords = S.swords.filter(x => x.id !== s.id); S.cur = S.swords[0]?.id || 0; }
+      save(); if (tab === 'enh') render(); }};
+  };
+}
+
+/* ---------- 보관함 ---------- */
+function rBag(){
+  const el = $('tab-bag');
+  if (!S.swords.length){ el.innerHTML = '<div class="panel">아직 만든 검이 없어요.</div>'; return; }
+  el.innerHTML = `<div class="cards">${S.swords.map(s => { const st = calc(s); return `<div class="card ${s.id===S.cur?'sel':''}">
+    <b>${s.name}</b> <span class="dim">${METHODS[s.method].n.split(' ')[0]} · 강화 ${s.tries}/${maxTries(s)}</span>
+    <canvas data-c="${s.id}" width="300" height="60" style="width:100%"></canvas>
+    <div>${optTags(s)}</div>
+    <p style="margin:4px 0"><b style="color:${appraise(s).g[2]}">${appraise(s).v.toLocaleString()}냥</b> <span class="dim">${appraise(s).g[1]}</span></p>
+    <p class="mini">베기 ${st.cut.toFixed(0)} · 찌르기 ${st.thrust.toFixed(0)} · 속도 ${st.speed.toFixed(2)}<br>내구 ${Math.round(s.dur??st.maxDur)}/${st.maxDur}${s.egoKind?' · '+EGO_KINDS[s.egoKind].e+' '+EGO_KINDS[s.egoKind].n+' '+st.ego+'단계':''} · 처치 ${s.kills}</p>
+    <button data-eq="${s.id}" ${s.id===S.cur?'disabled':''}>들기</button>
+    <button data-rp="${s.id}" ${(s.dur??st.maxDur) >= st.maxDur?'disabled':''} title="내구를 꽉 채우지만, 갈 때마다 최대 내구가 5% 줄어요">숫돌로 손질</button>
+    <button data-sell="${s.id}">${sellPrice(s).toLocaleString()}냥에 팔기</button>
+    <button data-del="${s.id}">녹이기</button></div>`; }).join('')}</div>
+    <p class="dim">손질: 내구를 다 채우는 대신 최대 내구가 5%씩 줄어요. 팔기: 감정가의 ${SELL_RATE*100}%를 받아요. 녹이기: 그 검의 재료 1개를 돌려받아요.</p>`;
+  el.querySelectorAll('[data-c]').forEach(c => drawSword(c.getContext('2d'), S.swords.find(s=>s.id==c.dataset.c), 40, 4.1, 0.7, 30));
+  el.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { S.cur = +b.dataset.eq; save(); render(); });
+  el.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => { if (!twice(b, '정말 팔까요?')) return; const rr = b.getBoundingClientRect(); moneyPop(sellSword(b.dataset.sell), rr); render(); });
+  el.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { const s = S.swords.find(x=>x.id==b.dataset.rp);
+    s.worn *= 0.95; s.dur = calc(s).maxDur; save(); render(); });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (!twice(b, '정말 녹일까요?')) return;
+    const d = S.swords.find(x => x.id == b.dataset.del), mk = d.mat || 'iron'; S.mats[mk] = (S.mats[mk]||0) + 1;
+    S.swords = S.swords.filter(x => x.id != b.dataset.del); if (!cur()) S.cur = S.swords[0]?.id || 0; save(); render(); });
+}
+
+/* ---------- 상점 ---------- */
+let shopMsg = '';
+function rShop(){
+  const el = $('tab-shop');
+  el.innerHTML = `<div class="row">
+    <div class="panel col"><h2>🐫 떠돌이 상인 — 검 팔기</h2><p class="dim">"이런 세상엔 좋은 검이 금값이지." 목숨 걸고 떠도는 상인이 감정가의 ${SELL_RATE*100}%에 사요. 비싸게 만든 검은 팔아서 더 좋은 재료를 사세요.</p>
+      ${S.swords.length ? `<div class="cards">${S.swords.map(s => { const a = appraise(s); return `<div class="card ${s.id===S.cur?'sel':''}">
+        <b>${s.name}</b> <span class="dim">${MATS[s.mat||'iron'].n}</span><canvas data-c="${s.id}" width="300" height="60" style="width:100%"></canvas>
+        <p style="margin:4px 0"><span style="color:${a.g[2]}">${a.g[1]}</span> · 감정가 ${a.v.toLocaleString()}냥</p>
+        <button data-sell="${s.id}" class="on">${sellPrice(s).toLocaleString()}냥에 팔기</button></div>`; }).join('')}</div>` : '<p class="dim">팔 검이 없어요.</p>'}
+      <p id="smsg" style="color:#ffd75e;font-weight:bold;font-size:18px">${shopMsg}</p></div>
+    <div class="panel col"><h2>재료 사기</h2><p>가진 돈: <b style="color:#ffd75e;font-size:20px">${S.gold.toLocaleString()}냥</b></p>
+      <div class="cards">${Object.entries(MATS).map(([k,t]) => `<div class="card">
+        <b style="color:rgb(${t.rgb})">${t.n}</b> <span class="dim">가진 것 ${S.mats[k]||0}</span>
+        <p class="dim">${t.d}<br>질김 ×${t.tough} · 날 ×${t.edge} · 감정가 ×${t.val}${t.luck>1?' · 초대박 ×'+t.luck:''}</p>
+        <p><b>${t.price.toLocaleString()}냥</b></p>
+        <button data-buy="${k}" ${S.gold >= t.price ? '' : 'disabled'}>1개 사기</button>
+        <button data-buy2="${k}" ${S.gold >= t.price*2 ? '' : 'disabled'} title="전통 단조는 2개가 필요해요">2개 사기</button></div>`).join('')}
+        <div class="card"><b>무늬강</b> <span class="dim">가진 것 ${S.pat}</span><p class="dim">다마스쿠스를 만들 때 필요해요.</p>
+        <p><b>${PAT_PRICE.toLocaleString()}냥</b></p><button data-pat ${S.gold >= PAT_PRICE ? '' : 'disabled'}>1개 사기</button></div></div></div></div>`;
+  el.querySelectorAll('[data-c]').forEach(c => drawSword(c.getContext('2d'), S.swords.find(s => s.id == c.dataset.c), 40, 4.1, 0.7, 30));
+  el.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => { if (!twice(b, '정말 팔까요?')) return;
+    const nm = S.swords.find(x => x.id == b.dataset.sell).name, rr = b.getBoundingClientRect(), g = sellSword(b.dataset.sell); moneyPop(g, rr); shopMsg = `「${nm}」을(를) 팔아 +${g.toLocaleString()}냥!`; render(); });
+  const buy = (k, n, btn) => { const t = MATS[k]; if (S.gold < t.price*n) return; moneyPop(-t.price*n, btn && btn.getBoundingClientRect()); S.gold -= t.price*n; S.mats[k] = (S.mats[k]||0) + n; S.selMat = k; shopMsg = `${t.n} ${n}개를 샀어요`; sfx.coin(); save(); render(); };
+  el.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => buy(b.dataset.buy, 1, b));
+  el.querySelectorAll('[data-buy2]').forEach(b => b.onclick = () => buy(b.dataset.buy2, 2, b));
+  const pb = el.querySelector('[data-pat]'); if (pb) pb.onclick = () => { if (S.gold < PAT_PRICE) return; moneyPop(-PAT_PRICE, pb.getBoundingClientRect()); S.gold -= PAT_PRICE; S.pat++; shopMsg = '무늬강 1개를 샀어요'; sfx.coin(); save(); render(); };
+}
+
+/* ---------- 모험 ---------- */
+let battle = null, timer = 0, bspeed = 1, blog = [], braf = 0, A = null;
+const BW = 900, BH = 270, GY = 228, PX = 220, MX = 530;
+const SCENE = [ // 하늘 위, 하늘 아래, 땅
+  ['#8ccaf5','#dff2ff','#6aa84f'], ['#1f3d28','#4f7a4a','#2d4a22'], ['#3e4a33','#6f7a52','#3b4a2a'],
+  ['#5d636e','#9ea4ad','#5a5550'], ['#120d22','#352a52','#2a2433'], ['#9fc0e2','#eef6ff','#dfe9f2'],
+  ['#f0b860','#ffe8b0','#d9b06a'], ['#2a0a05','#7a2410','#3a1a12'], ['#5aa8ff','#cfe8ff','#e8f4ff'], ['#1a0f12','#4a1e22','#2b1c1c'],
+  ['#2a2230','#5a4a5a','#3a3238'], ['#02101e','#0a3550','#0a2030'], ['#2a1a40','#8a6ad0','#4a3a6a'], ['#05080a','#18241c','#0c120e'], ['#000000','#3a0018','#1a0a12']];
+function stopBattle(){ clearInterval(timer); battle = null; }
+let advMsg = '';
+function rAdv(){
+  const el = $('tab-adv'), s = cur();
+  if (battle){ drawBattle(); return; }
+  const am = advMsg; advMsg = '';
+  el.innerHTML = `${am ? `<div class="panel" style="border-color:#6b4a2a">${am}</div>` : ''}<div class="panel"><h2>모험 — 내 검으로 지역 돌파</h2>
+    <p class="dim">한 지역에 졸개 3마리와 우두머리 1마리. 지역마다 통하는 검이 달라요. 검이 부러지면 그 검은 사라져요.</p>
+    ${s ? '' : '<p class="warn">들고 있는 검이 없어요.</p>'}
+    <div class="cards">${STAGES.map((g,i) => { const open = i <= S.cleared; return `<div class="card">
+      <b>${i+1}. ${g.n}</b> ${g.mon.e}<p class="dim">${open ? g.d : '앞 지역을 깨면 열려요'}</p>
+      <p class="mini">${i < S.cleared ? '✔ 깸' : ''} 보상: ${STAGE_GOLD[i].toLocaleString()}냥 + 쇳덩이 2${i>=3?' + 무늬강 1':''}${STAGE_MAT[i] ? ` + <b style="color:rgb(${MATS[STAGE_MAT[i][0]].rgb})">${MATS[STAGE_MAT[i][0]].n} ${STAGE_MAT[i][1]}</b>` : ''}</p>
+      <button data-st="${i}" ${open && s ? '' : 'disabled'}>출발</button></div>`; }).join('')}</div></div>`;
+  el.querySelectorAll('[data-st]').forEach(b => b.onclick = () => startBattle(+b.dataset.st));
+}
+function startBattle(i){
+  const s = cur(); battle = newBattle(i, s); blog = [`<span class="f">${STAGES[i].n}에 들어섰다. ${battle.mon.n}이(가) 나타났다!</span>`];
+  A = {stage:i, sword:s, v0:appraise(s).v, p:{act:'idle',t:0}, m:{act:'idle',t:0}, mon:{...battle.mon}, mx:BW+80,
+       fl:[], trail:[], parts:[], shake:0, dead:null, end:null, time:0, snow:Array.from({length:60},()=>({x:Math.random()*BW,y:Math.random()*BH}))};
+  const el = $('tab-adv');
+  el.innerHTML = `<div class="panel"><h2>${i+1}. ${STAGES[i].n} — <span id="bwave"></span></h2>
+    <canvas id="bcv" width="${BW}" height="${BH}" style="width:100%;border-radius:10px;display:block"></canvas>
+    <div class="hpbox"><div>나 <div class="bar"><i id="hpP" style="background:var(--good)"></i></div></div>
+      <div>검 내구 <div class="bar"><i id="hpS" style="background:#7fb2ff"></i></div></div>
+      <div id="mname">적 <div class="bar"><i id="hpM" style="background:var(--bad)"></i></div></div></div>
+    <div class="log" id="blog"></div>
+    <div style="margin-top:8px"><button id="bsp">빠르게 ×${bspeed}</button> <button id="brun">후퇴</button> <span id="bres"></span></div></div>`;
+  $('bsp').onclick = () => { bspeed = bspeed === 1 ? 2 : bspeed === 2 ? 4 : 1; $('bsp').textContent = '빠르게 ×'+bspeed; };
+  $('brun').onclick = () => { stopBattle(); save(); render(); };
+  clearInterval(timer);
+  timer = setInterval(() => {
+    if (A.mon && A.mx > MX) A.mx = Math.max(MX, A.mx - 45*bspeed); // 적이 걸어 들어오는 동안은 기다림
+    else for (let k=0;k<bspeed && !battle.over;k++) battleStep(battle, s, 0.1);
+    handleEv(); drawBattle(); if (battle.over) endBattle(); }, 100);
+  drawBattle();
+  cancelAnimationFrame(braf); let last = performance.now();
+  const loop = now => { if (!$('bcv')) return; const dt = clamp((now-last)/1000, 0, 0.05); last = now; drawArena(dt); braf = requestAnimationFrame(loop); };
+  braf = requestAnimationFrame(loop);
+}
+function addFloat(txt, x, col, big){ A.fl.push({txt, x: x + (Math.random()-0.5)*30, y: GY-120, t:0, col, big}); }
+function burst(x, y, col, n){ for (let i=0;i<n;i++) A.parts.push({x, y, vx:(Math.random()-0.3)*260, vy:-Math.random()*220, l:0.5+Math.random()*0.3, col}); }
+function handleEv(){
+  for (const [t, v] of battle.ev){
+    if (t === 'atk') A.p = {act:v, t:0};
+    else if (t === 'dmg'){ sfx.hit(); A.m = {act:'hit', t:0}; addFloat('-'+v, A.mx, '#ffd27a', v >= 40); burst(A.mx-30, GY-60, A.sword.elem ? ELEMS[A.sword.elem].col : '#fff2b0', A.sword.elem ? 22 : 10); }
+    else if (t === 'miss'){ A.m = {act:'dodge', t:0}; addFloat('헛손질', A.mx, '#cccccc'); }
+    else if (t === 'hurt'){ sfx.hurt(); A.m = {act:'atk', t:0}; A.p = {act:'hurt', t:0}; A.shake = 6; addFloat('-'+v, PX, '#ff6b6b'); }
+    else if (t === 'kill'){ A.dead = {e:A.mon.e, boss:A.mon.boss, x:A.mx, t:0}; A.mon = battle.over ? null : {...battle.mon}; A.mx = BW+80; A.m = {act:'idle', t:0}; }
+    else if (t === 'snap'){ A.end = 'broke'; A.shake = 10; burst(PX+60, GY-80, '#dfe6ee', 25); }
+    else if (t === 'chip'){ burst(A.mx-40, GY-70, '#dfe6ee', 12); }
+    if (typeof v === 'string' && !['atk','kill','snap','chip'].includes(t)) blog.push(`<span class="${t}">${v}</span>`);
+  }
+  battle.ev = []; blog = blog.slice(-60);
+}
+const ease = u => 1 - Math.pow(1-u, 3);
+const lerp = (a,b,u) => a + (b-a)*u;
+function drawScene(c, i){
+  const [top, bot, ground] = SCENE[i];
+  const g = c.createLinearGradient(0,0,0,GY); g.addColorStop(0, top); g.addColorStop(1, bot);
+  c.fillStyle = g; c.fillRect(0,0,BW,GY);
+  if (i === 4){ c.fillStyle = '#f4f0d0'; c.beginPath(); c.arc(760, 60, 30, 0, 7); c.fill(); }
+  if (i === 5){ c.fillStyle = '#c9dbee'; for (let k=0;k<5;k++){ c.beginPath(); c.moveTo(k*220-60, GY); c.lineTo(k*220+60, 60+k%2*30); c.lineTo(k*220+180, GY); c.fill(); }
+    c.fillStyle = '#fff'; for (let k=0;k<5;k++){ c.beginPath(); c.moveTo(k*220+30, 90+k%2*30); c.lineTo(k*220+60, 60+k%2*30); c.lineTo(k*220+90, 90+k%2*30); c.fill(); } }
+  if (i === 1) for (let k=0;k<9;k++){ const x = k*110+20; c.fillStyle = '#183020'; c.beginPath(); c.moveTo(x, GY); c.lineTo(x+40, 40+k%3*25); c.lineTo(x+80, GY); c.fill(); }
+  if (i === 3){ c.fillStyle = '#4b4f57'; c.fillRect(0, GY-110, BW, 110); c.strokeStyle = '#3b3e45';
+    for (let y=GY-110;y<GY;y+=22) for (let x=((y/22)%2)*30;x<BW;x+=60) c.strokeRect(x, y, 60, 22); }
+  if (i === 6){ c.fillStyle = '#fff4c0'; c.beginPath(); c.arc(140, 55, 34, 0, 7); c.fill(); c.fillStyle = '#e8bf78';
+    for (let k=0;k<5;k++){ c.beginPath(); c.ellipse(k*220+60, GY, 160, 50+k%2*20, 0, Math.PI, 0); c.fill(); } }
+  if (i === 7){ c.fillStyle = '#3a1810'; c.beginPath(); c.moveTo(300, GY); c.lineTo(450, 50); c.lineTo(520, 50); c.lineTo(680, GY); c.fill();
+    c.fillStyle = '#ff6a1a'; c.beginPath(); c.moveTo(450, 50); c.lineTo(520, 50); c.lineTo(500, 75); c.lineTo(470, 75); c.fill();
+    c.fillStyle = 'rgba(255,120,30,.8)'; for (let k=0;k<4;k++){ c.fillRect(470+k*10+Math.sin(A.time*3+k)*4, 75+k*30, 8, 30); } }
+  if (i === 8){ c.fillStyle = 'rgba(255,255,255,.85)'; for (let k=0;k<6;k++){ const x = (k*170 + A.time*15) % (BW+200) - 100;
+    c.beginPath(); c.ellipse(x, 60+k%3*35, 60, 18, 0, 0, 7); c.ellipse(x+40, 50+k%3*35, 40, 16, 0, 0, 7); c.fill(); } }
+  if (i === 9){ c.fillStyle = '#2a1414'; for (let k=0;k<8;k++){ c.beginPath(); c.moveTo(k*120, GY); c.lineTo(k*120+30, 70+k%3*30); c.lineTo(k*120+90, GY); c.fill(); } }
+  if (i === 10){ c.fillStyle = '#1e1824'; for (let k=0;k<6;k++){ const x = k*170+20, h = 90+k%3*40; c.fillRect(x, GY-h, 70, h); c.fillRect(x+10, GY-h-20, 14, 20); c.fillRect(x+46, GY-h-20, 14, 20);
+    c.fillStyle = 'rgba(255,60,60,.5)'; c.fillRect(x+28, GY-h+20, 12, 16); c.fillStyle = '#1e1824'; } }
+  if (i === 11){ c.fillStyle = 'rgba(120,220,255,.25)'; for (let k=0;k<30;k++){ const x = (k*97 + A.time*20) % BW, y = GY - ((k*53 + A.time*30) % GY); c.beginPath(); c.arc(x, y, 3+k%3, 0, 7); c.fill(); }
+    c.fillStyle = '#0a2a3a'; for (let k=0;k<7;k++){ c.beginPath(); c.moveTo(k*140, 0); c.lineTo(k*140+30, 50+k%2*30); c.lineTo(k*140+60, 0); c.fill(); } }
+  if (i === 12){ for (let k=0;k<9;k++){ const x = k*110+10, h = 60+k%4*35; c.fillStyle = k%2 ? '#b89af0' : '#d6c4ff'; c.beginPath(); c.moveTo(x, GY); c.lineTo(x+25, GY-h); c.lineTo(x+50, GY); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.moveTo(x+25, GY-h); c.lineTo(x+32, GY-h*0.4); c.lineTo(x+25, GY); c.fill(); } }
+  if (i === 13){ c.fillStyle = '#0a100c'; for (let k=0;k<10;k++){ const x = k*95; c.fillRect(x+30, 0, 18, GY); c.beginPath(); c.arc(x+39, 40, 55, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(160,255,160,.7)'; for (let k=0;k<12;k++){ c.beginPath(); c.arc((k*83)%BW, 60+(k*41)%140, 2, 0, 7); c.fill(); } }
+  if (i === 14){ c.save(); c.translate(BW/2, 90); c.rotate(A.time*0.3); c.strokeStyle = 'rgba(255,40,90,.6)'; c.lineWidth = 3;
+    for (let k=0;k<3;k++){ c.beginPath(); c.arc(0, 0, 40+k*28, k, k+4.5); c.stroke(); } c.restore();
+    c.fillStyle = '#ff2a6a'; c.beginPath(); c.arc(BW/2, 90, 14+Math.sin(A.time*4)*3, 0, 7); c.fill(); }
+  c.fillStyle = ground; c.fillRect(0, GY, BW, BH-GY);
+  if (i === 7){ c.fillStyle = 'rgba(255,90,20,.7)'; for (let k=0;k<5;k++){ c.beginPath(); c.ellipse(90+k*190, GY+22, 45, 6, 0, 0, 7); c.fill(); } }
+  if (i === 8){ c.fillStyle = '#ffffff'; c.fillRect(0, GY, BW, 6); }
+  if (i === 9){ c.fillStyle = '#ffd75e'; for (let k=0;k<14;k++){ c.beginPath(); c.ellipse(40+k*63, GY+10+(k%3)*5, 7, 4, 0, 0, 7); c.fill(); } } // 용이 모은 금화
+  if (i === 0) { c.strokeStyle = '#4e8a3a'; for (let x=10;x<BW;x+=37){ c.beginPath(); c.moveTo(x,GY+12); c.lineTo(x+4,GY+2); c.lineTo(x+8,GY+12); c.stroke(); } }
+  if (i === 2){ c.fillStyle = 'rgba(80,110,90,.7)'; for (let k=0;k<6;k++){ c.beginPath(); c.ellipse(80+k*150, GY+20, 50, 7, 0, 0, 7); c.fill(); } }
+  if (i === 4){ c.fillStyle = '#4a4560'; for (let k=0;k<6;k++){ const x = 60+k*150; c.fillRect(x, GY-40, 30, 40); c.beginPath(); c.arc(x+15, GY-40, 15, Math.PI, 0); c.fill(); } }
+}
+function drawHero(c, s){
+  const p = A.p, end = A.end;
+  const dur = {cut:0.4, thr:0.4, hurt:0.3}[p.act] || 1;
+  const u = clamp(p.t/dur, 0, 1);
+  let dx = 0, arm = -0.75 + Math.sin(A.time*3)*0.05, lean = 0, red = 0, swing = false, bob = Math.sin(A.time*3)*1.5, lying = 0;
+  if (battle && battle.stuck > 0 && !end){ dx = 60; arm = 0.1; lean = -0.3; dx += (Math.random()-0.5)*4; }
+  else if (p.act === 'cut' && u < 1){
+    if (u < 0.35) arm = lerp(-0.75, -2.5, ease(u/0.35));
+    else { arm = lerp(-2.5, 1.0, ease((u-0.35)/0.65)); swing = true; }
+    dx = Math.sin(u*Math.PI)*30; lean = Math.sin(u*Math.PI)*0.2;
+  } else if (p.act === 'thr' && u < 1){
+    arm = 0.08;
+    dx = u < 0.3 ? -12*(u/0.3) : u < 0.6 ? lerp(-12, 75, ease((u-0.3)/0.3)) : lerp(75, 0, (u-0.6)/0.4);
+    lean = dx > 30 ? 0.25 : 0; swing = u > 0.3 && u < 0.6;
+  } else if (p.act === 'hurt' && u < 1){ dx = -18*Math.sin(u*Math.PI); red = 1-u; lean = -0.2; }
+  if (end === 'win'){ arm = -1.9 + Math.sin(A.time*6)*0.1; bob = Math.abs(Math.sin(A.time*5))*-8; }
+  if (end === 'lose') lying = 1;
+  const hx = PX + dx, hy = GY - 52 + bob;
+  c.save();
+  if (lying){ c.translate(hx, GY-6); c.rotate(-Math.PI/2); c.translate(-hx, -(GY-6)); }
+  const sx = hx + lean*30, sy = hy - 42;
+  c.lineCap = 'round';
+  // 다리
+  const spread = dx > 30 ? 26 : 14;
+  c.strokeStyle = '#3a2b20'; c.lineWidth = 9;
+  c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx+spread, GY); c.moveTo(hx, hy); c.lineTo(hx-spread, GY); c.stroke();
+  c.fillStyle = '#2a1d14'; c.fillRect(hx+spread-6, GY-5, 15, 6); c.fillRect(hx-spread-6, GY-5, 15, 6);
+  // 뒷팔
+  c.strokeStyle = '#7a4a2a'; c.lineWidth = 8;
+  c.beginPath(); c.moveTo(sx-4, sy+4); c.lineTo(sx-18, sy+26); c.stroke();
+  // 몸통 (윗옷)
+  c.strokeStyle = red ? `rgb(${200},${90-red*40},${60})` : '#8c3b2e'; c.lineWidth = 20;
+  c.beginPath(); c.moveTo(hx, hy-4); c.lineTo(sx, sy+6); c.stroke();
+  c.strokeStyle = '#5a3a22'; c.lineWidth = 5; c.beginPath(); c.moveTo(hx-10, hy-8); c.lineTo(hx+10, hy-8); c.stroke();
+  // 머리
+  c.fillStyle = '#f1c27d'; c.beginPath(); c.arc(sx+2, sy-16, 12, 0, 7); c.fill();
+  c.fillStyle = '#2b1b10'; c.beginPath(); c.arc(sx, sy-20, 12, Math.PI*0.95, Math.PI*2.05); c.fill();
+  c.fillStyle = '#222'; c.fillRect(sx+7, sy-18, 2.5, 3);
+  if (battle && battle.stuck > 0 && !end){ c.fillStyle = '#fff'; c.font = 'bold 16px sans-serif'; c.fillText('끙…!', sx-10, sy-36); }
+  // 칼 든 팔 + 검
+  const hand = {x: sx + Math.cos(arm)*28, y: sy + 4 + Math.sin(arm)*28};
+  c.strokeStyle = '#8c3b2e'; c.lineWidth = 9; c.beginPath(); c.moveTo(sx, sy+4); c.lineTo(hand.x, hand.y); c.stroke();
+  c.save(); c.translate(hand.x, hand.y); c.rotate(arm);
+  if (end === 'broke'){ c.fillStyle = '#5b3a22'; c.fillRect(-12, -3, 24, 6); c.fillStyle = '#b08a3e'; c.fillRect(9, -9, 4, 18); c.fillStyle = '#9aa4b0'; c.fillRect(13, -4, 12, 8); }
+  else drawSword(c, s, 10, 1.9, 0.42, 0, true);
+  c.restore();
+  c.fillStyle = '#f1c27d'; c.beginPath(); c.arc(hand.x, hand.y, 5, 0, 7); c.fill();
+  // 휘두른 자국
+  const bl = 10 + 1.9*(s.len||60);
+  if (swing && end !== 'broke') A.trail.push({x: hand.x + Math.cos(arm)*bl, y: hand.y + Math.sin(arm)*bl, l:1});
+  c.restore();
+}
+function drawMonster(c){
+  const m = A.m, mon = A.mon; if (!mon) return;
+  const dur = {hit:0.25, atk:0.35, dodge:0.3}[m.act] || 1, u = clamp(m.t/dur, 0, 1);
+  let x = A.mx, y = GY + 8, alpha = 1, flash = 0;
+  y += mon.ghost ? -25 + Math.sin(A.time*2.5)*8 : -Math.abs(Math.sin(A.time*4))*4;
+  if (mon.ghost) alpha = 0.75;
+  if (m.act === 'hit' && u < 1){ x += 14*Math.sin(u*Math.PI); flash = u < 0.5; }
+  if (m.act === 'atk' && u < 1) x -= (A.mx - PX - 110)*Math.sin(u*Math.PI);
+  if (m.act === 'dodge' && u < 1){ x += 45*Math.sin(u*Math.PI); y -= 25*Math.sin(u*Math.PI); }
+  if (battle && battle.stuck > 0) x += (Math.random()-0.5)*5;
+  c.save(); c.globalAlpha = alpha; c.font = `${mon.boss?120:86}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'bottom';
+  if (flash) c.filter = 'brightness(2.6)';
+  c.fillText(mon.e, x, y);
+  c.restore();
+  // 그림자
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(A.mx, GY+4, mon.boss?55:40, 7, 0, 0, 7); c.fill();
+}
+function drawArena(dt){
+  const c = $('bcv').getContext('2d'), s = A.sword;
+  A.time += dt; A.p.t += dt; A.m.t += dt;
+  c.save();
+  if (A.shake > 0){ c.translate((Math.random()-0.5)*A.shake, (Math.random()-0.5)*A.shake); A.shake = Math.max(0, A.shake - dt*30); }
+  drawScene(c, A.stage);
+  if (A.stage === 5){ c.fillStyle = 'rgba(255,255,255,.85)'; for (const f of A.snow){ f.y += 40*dt; f.x -= 15*dt; if (f.y > BH){ f.y = -5; f.x = Math.random()*BW+50; } c.fillRect(f.x, f.y, 3, 3); } }
+  // 쓰러지는 적
+  if (A.dead){ const d = A.dead; d.t += dt; const u = d.t/0.7;
+    if (u >= 1) A.dead = null;
+    else { c.save(); c.globalAlpha = 1-u; c.translate(d.x, GY+8); c.rotate(u*1.3); c.font = `${d.boss?120:86}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(d.e, 0, 0); c.restore(); } }
+  drawMonster(c);
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(PX, GY+4, 34, 6, 0, 0, 7); c.fill();
+  drawHero(c, s);
+  // 휘두른 자국
+  A.trail = A.trail.filter(p => (p.l -= dt*4) > 0);
+  if (A.trail.length > 1){ c.lineCap = 'round';
+    for (let i=1;i<A.trail.length;i++){ const a = A.trail[i-1], b = A.trail[i];
+      c.strokeStyle = `rgba(${A.sword.elem ? ELEMS[A.sword.elem].rgb : '255,255,255'},${b.l*0.7})`; c.lineWidth = 7*b.l; c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke(); } }
+  // 파편·불꽃
+  A.parts = A.parts.filter(p => (p.l -= dt) > 0);
+  for (const p of A.parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 600*dt; c.fillStyle = p.col; c.globalAlpha = Math.min(1, p.l*2); c.fillRect(p.x, p.y, 4, 4); }
+  c.globalAlpha = 1;
+  // 숫자
+  A.fl = A.fl.filter(f => (f.t += dt) < 1);
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  for (const f of A.fl){ c.globalAlpha = 1 - f.t; c.font = `bold ${f.big?30:22}px sans-serif`;
+    c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.7)'; c.strokeText(f.txt, f.x, f.y - f.t*50); c.fillStyle = f.col; c.fillText(f.txt, f.x, f.y - f.t*50); }
+  c.globalAlpha = 1; c.textAlign = 'start';
+  if (A.end){ c.font = 'bold 34px sans-serif'; c.textAlign = 'center';
+    const t = {win:'돌파!', lose:'쓰러졌다…', broke:'검이 부러졌다!'}[A.end];
+    c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.6)'; c.strokeText(t, BW/2, 60); c.fillStyle = A.end==='win' ? '#ffd27a' : '#ff8080'; c.fillText(t, BW/2, 60); c.textAlign = 'start'; }
+  c.restore();
+}
+function drawBattle(){
+  if (!battle || !$('bcv')) return;
+  const s = cur() || A.sword, b = battle;
+  $('bwave').textContent = `${Math.min(b.idx+1, PER_STAGE)} / ${PER_STAGE}${b.mon.boss?' (우두머리)':''}`;
+  $('hpP').style.width = (b.php/PLAYER_HP*100)+'%';
+  $('hpS').style.width = (s.dur/b.st.maxDur*100)+'%';
+  $('hpM').style.width = clamp(b.mon.hp/b.mon.max*100,0,100)+'%';
+  $('mname').firstChild.textContent = b.mon.n + ' ';
+  const L = $('blog'); L.innerHTML = blog.join('<br>'); L.scrollTop = L.scrollHeight;
+}
+function endBattle(){
+  clearInterval(timer);
+  const b = battle, s = A.sword, i = b.stage; let msg = '', first = false;
+  A.end = b.over;
+  if (b.over === 'win'){
+    S.mats.iron = (S.mats.iron||0) + 2; if (i >= 3) S.pat += 1; S.gold += STAGE_GOLD[i];
+    const bm = STAGE_MAT[i]; if (bm) S.mats[bm[0]] = (S.mats[bm[0]]||0) + bm[1]; moneyPop(STAGE_GOLD[i], $('bcv').getBoundingClientRect());
+    first = S.cleared === i;
+    if (S.cleared === i) S.cleared = i+1;
+    const a = appraise(s), d = a.v - A.v0;
+    msg = `<span style="color:var(--good)">돌파! ${STAGE_GOLD[i].toLocaleString()}냥 + 쇳덩이 2${i>=3?', 무늬강 1':''}${bm ? `, ${MATS[bm[0]].n} ${bm[1]}` : ''} 얻음</span> · 감정가 ${a.v.toLocaleString()}냥${d?` (${d>0?'+':''}${d.toLocaleString()})`:''}`;
+  } else if (b.over === 'broke'){
+    S.swords = S.swords.filter(x => x.id !== s.id); S.cur = S.swords[0]?.id || 0;
+    msg = `<span style="color:var(--bad)">「${s.name}」이(가) 부러져 사라졌다…</span>`;
+  } else msg = '<span style="color:var(--bad)">쓰러졌다… 역시 싸움은 영 못 하겠다. 검은 무사해요.</span>';
+  if (b.over === 'win' && first) msg += `<div style="margin-top:6px;color:#f3e3c8">📜 ${STORY_CLEAR[i]}</div>`;
+  battle = null; save(); head();
+  advMsg = msg;
+  $('bres').innerHTML = msg + ' <button id="bback">돌아가기</button>';
+  if (b.over === 'win') setTimeout(() => { if (tab === 'adv' && !battle && $('bres')) render(); }, 3500); // 이기면 저절로 모험 화면으로
+  if (b.over === 'win' && first && i === STAGES.length-1) setTimeout(() => story(STORY_END, '🔥'), 2500);
+  if (b.over === 'win' && first && i === 9) setTimeout(() => story(STORY_MID, '🐉'), 2500);
+  $('brun').disabled = true; $('bsp').disabled = true; $('bback').onclick = () => render();
+}
+
+/* ---------- 이야기 ---------- */
+const STORY_INTRO = [
+  '나는 작은 마을 대장간의 <b>조수</b>였다.',
+  '스승님 곁에서 쇠를 달구고, 두드리고, 식히는 법을 배웠다.\n하루 종일 망치 소리만 듣던, 평화로운 나날이었다.',
+  '그러던 어느 날, <b>세상이 흉폭해졌다.</b>\n슬라임이 들판을 덮고, 늑대가 숲을 넘어왔다.',
+  '대장간 사람들은 대부분 도망쳤다.\n…돌아오지 못한 사람도 많다.',
+  '문제는.\n나는 칼 쓰는 법을 배운 적이 없다.\n할 줄 아는 건 딱 하나, <b>무기 만들기</b>뿐이다.',
+  '…그렇다면 만들 수밖에.\n휘두르는 솜씨가 모자라면, <b>검이 대신 해 주면 된다.</b>',
+];
+const STORY_CLEAR = [
+  '슬라임을 베었다. 휘두르는 건 엉망이지만… 검이 좋으니 어떻게든 된다.',
+  '숲 속에 도망친 사람들이 숨어 있었다. 내 검을 보더니 눈이 동그래졌다.',
+  '늪 바닥에서 스승님의 녹슨 망치를 주웠다. 아직 손때가 남아 있다.',
+  '기사들마저 쓰러진 세상. 그래도 나는 쇠를 두드린다. 그게 내가 아는 전부니까.',
+  '말 없는 무덤들. 대장간 식구들도 이 어딘가에 잠들어 있겠지.',
+  '얼음 너머로 따뜻한 연기가 피어오른다. 누군가 아직 살아 있다.',
+  '모래 속에서 옛 대장장이들이 남긴 쇠 다루는 기록을 찾았다.',
+  '세상을 흉폭하게 만든 열기가… 이 화산 아래에서 올라오고 있었다.',
+  '구름 위에서 내려다본 세상은 생각보다 덜 무너져 있었다.',
+  '고룡이 쓰러졌다. …그런데 하늘이 오히려 더 어두워졌다. 아직 끝이 아니다.',
+  '무너진 왕도. 왕마저 저주에 잡아먹혔다. 이 흉폭함엔 분명 뿌리가 있다.',
+  '바닷속까지 미쳐 있었다. 크라켄의 눈 속에 붉은 소용돌이가 보였다.',
+  '수정에 비친 내 얼굴이 낯설다. 조수 시절엔 이렇게 단단한 걸 벨 줄 몰랐는데.',
+  '그림자 숲 너머로 붉은 심장이 뛰고 있다. 저게 모든 것의 시작이다.',
+  '혼돈의 군주가 쓰러졌다.',
+];
+const STORY_MID = [
+  '고룡이 쓰러졌다. 도망쳤던 사람들이 환호했다.',
+  '그런데… 하늘 저편에서 <b>붉은 심장</b> 같은 것이 뛰고 있다.\n세상을 흉폭하게 만든 건 용이 아니었다.',
+  '아직 망치를 내려놓을 때가 아니다.\n<b>더 단단한 검이 필요하다.</b>',
+];
+const STORY_END = [
+  '혼돈의 군주가 쓰러지자, 흉폭하던 세상이 <b>조금씩 숨을 고르기 시작했다.</b>',
+  '도망쳤던 사람들이 하나둘 대장간으로 돌아왔다.\n그리고 모두 똑같은 걸 물었다.',
+  '"그 검… <b>누가 만든 거야?</b>"',
+  '나는 대장간 조수다.\n아니— 이제는 <b>대장장이</b>다.',
+  '<b>끝.</b>\n(그래도 망치는 내려놓지 않는다. 더 좋은 검은 언제나 만들 수 있으니까.)',
+];
+function story(pages, emb='⚒', done){
+  const d = document.createElement('div'); d.id = 'story'; let k = 0;
+  const show = () => { d.innerHTML = `<div class="emb">${emb}</div><div class="sl">${pages[k]}</div><div class="sn">${k < pages.length-1 ? '눌러서 계속 ▶' : '눌러서 시작 ⚒'}</div>`;
+    const sl = d.querySelector('.sl'); try { sl.animate([{opacity:0, transform:'translateY(10px)'},{opacity:1, transform:'none'}], {duration:600}); } catch(e){} };
+  d.onclick = () => { k++; if (sfx.clang && !S.mute) try { sfx.clang(); } catch(e){}
+    if (k >= pages.length){ d.remove(); if (done) done(); } else show(); };
+  show(); document.body.appendChild(d);
+}
+$('replay').onclick = () => story(STORY_INTRO);
+if (!S.introSeen){ S.introSeen = true; save(); story(STORY_INTRO); }
+
+render();
+})();
+</script>
+</body>
+</html>
