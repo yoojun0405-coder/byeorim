@@ -194,6 +194,7 @@ const STAGES = [
 const STAGE_MAT = [null, null, null, null, null, null, ['steel',1], ['carbon',1], ['meteor',1], ['meteor',2], ['meteor',3], ['star',1], ['star',1], ['star',2], ['star',3]]; // 돌파 보너스 재료
 const PER_STAGE = 4; // 졸개 3 + 우두머리 1
 const PLAYER_HP = 120;
+const LOSE_TAKE = 0.2, RUN_LOSE = 0.04; // 쓰러지면 20% 확률로 검을 뺏김, 후퇴하면 4% 확률로 검을 잃어버림
 
 /* 자아: 만들 때 방식·재료에 따른 확률로 깃들고, 성격은 검 모양이 정함. 8마리 잡을 때마다 깨어남(최대 5단계) */
 const EGO_P = {press:0.05, cast:0.15, forge:1, damascus:0.6};
@@ -1341,7 +1342,8 @@ function rAdv(){
   if (battle){ drawBattle(); return; }
   const am = advMsg; advMsg = '';
   el.innerHTML = `${am ? `<div class="panel" style="border-color:#6b4a2a">${am}</div>` : ''}<div class="panel"><h2>모험 — 내 검으로 지역 돌파</h2>
-    <p class="dim">한 지역에 졸개 3마리와 우두머리 1마리. 지역마다 통하는 검이 달라요. 검이 부러지면 그 검은 사라져요.</p>
+    <p class="dim">한 지역에 졸개 3마리와 우두머리 1마리. 지역마다 통하는 검이 달라요.</p>
+    <p class="warn">⚠ 위험: 검이 부러지면 사라져요 · 쓰러지면 ${LOSE_TAKE*100}% 확률로 검을 뺏겨요 · 후퇴해도 ${RUN_LOSE*100}% 확률로 검을 잃어버려요. 비싼 검은 조심!</p>
     ${s ? '' : '<p class="warn">들고 있는 검이 없어요.</p>'}
     <div class="cards">${STAGES.map((g,i) => { const open = i <= S.cleared; return `<div class="card">
       <b>${i+1}. ${g.n}</b> ${g.mon.e}<p class="dim">${open ? g.d : '앞 지역을 깨면 열려요'}</p>
@@ -1362,7 +1364,11 @@ function startBattle(i){
     <div class="log" id="blog"></div>
     <div style="margin-top:8px"><button id="bsp">빠르게 ×${bspeed}</button> <button id="brun">후퇴</button> <span id="bres"></span></div></div>`;
   $('bsp').onclick = () => { bspeed = bspeed === 1 ? 2 : bspeed === 2 ? 4 : 1; $('bsp').textContent = '빠르게 ×'+bspeed; };
-  $('brun').onclick = () => { stopBattle(); save(); render(); };
+  $('brun').onclick = () => { if (!battle) return; const s = A.sword; stopBattle();
+    if (Math.random() < RUN_LOSE){ S.swords = S.swords.filter(x => x.id !== s.id); S.cur = S.swords[0]?.id || 0; sfx.fail();
+      advMsg = `<span style="color:var(--bad)">허겁지겁 도망치다가 <b>「${s.name}」을(를) 어딘가에 떨어뜨렸다…</b> (감정가 ${appraise(s).v.toLocaleString()}냥)</span>`; }
+    else advMsg = '<span class="dim">무사히 도망쳐 왔다.</span>';
+    save(); render(); };
   clearInterval(timer);
   timer = setInterval(() => {
     if (A.mon && A.mx > MX) A.mx = Math.max(MX, A.mx - 45*bspeed); // 적이 걸어 들어오는 동안은 기다림
@@ -1554,15 +1560,18 @@ function endBattle(){
   } else if (b.over === 'broke'){
     S.swords = S.swords.filter(x => x.id !== s.id); S.cur = S.swords[0]?.id || 0;
     msg = `<span style="color:var(--bad)">「${s.name}」이(가) 부러져 사라졌다…</span>`;
-  } else msg = '<span style="color:var(--bad)">쓰러졌다… 역시 싸움은 영 못 하겠다. 검은 무사해요.</span>';
+  } else if (Math.random() < LOSE_TAKE){
+    S.swords = S.swords.filter(x => x.id !== s.id); S.cur = S.swords[0]?.id || 0; sfx.disaster();
+    msg = `<span style="color:var(--bad)">쓰러졌다… 정신을 차려 보니 <b>「${s.name}」을(를) 몬스터에게 뺏겼다!</b> (감정가 ${appraise(s).v.toLocaleString()}냥)</span>`;
+  } else msg = '<span style="color:var(--bad)">쓰러졌다… 역시 싸움은 영 못 하겠다. 다행히 검은 꼭 쥐고 도망쳤다.</span>';
   if (b.over === 'win' && first) msg += `<div style="margin-top:6px;color:#f3e3c8">📜 ${STORY_CLEAR[i]}</div>`;
   battle = null; save(); head();
   advMsg = msg;
-  $('bres').innerHTML = msg + ' <button id="bback">돌아가기</button>';
-  if (b.over === 'win') setTimeout(() => { if (tab === 'adv' && !battle && $('bres')) render(); }, 3500); // 이기면 저절로 모험 화면으로
+  $('bres').innerHTML = msg + ' <span class="dim">잠시 뒤 모험 화면으로…</span>';
+  setTimeout(() => { if (tab === 'adv' && !battle && $('bres')) render(); }, b.over === 'win' ? 1800 : 3000); // 끝나면 저절로 모험 화면으로
   if (b.over === 'win' && first && i === STAGES.length-1) setTimeout(() => story(STORY_END, '🔥'), 2500);
   if (b.over === 'win' && first && i === 9) setTimeout(() => story(STORY_MID, '🐉'), 2500);
-  $('brun').disabled = true; $('bsp').disabled = true; $('bback').onclick = () => render();
+  $('brun').disabled = true; $('bsp').disabled = true;
 }
 
 /* ---------- 이야기 ---------- */
