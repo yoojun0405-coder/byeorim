@@ -1567,11 +1567,9 @@ function endBattle(){
   if (b.over === 'win' && first) msg += `<div style="margin-top:6px;color:#f3e3c8">📜 ${STORY_CLEAR[i]}</div>`;
   battle = null; save(); head();
   advMsg = msg;
-  $('bres').innerHTML = msg + ' <span class="dim">잠시 뒤 모험 화면으로…</span>';
-  setTimeout(() => { if (tab === 'adv' && !battle && $('bres')) render(); }, b.over === 'win' ? 1800 : 3000); // 끝나면 저절로 모험 화면으로
+  if (tab === 'adv') render(); // 끝나면 바로 모험 화면으로 (결과는 맨 위에 남음)
   if (b.over === 'win' && first && i === STAGES.length-1) setTimeout(() => story(STORY_END, '🔥'), 2500);
   if (b.over === 'win' && first && i === 9) setTimeout(() => story(STORY_MID, '🐉'), 2500);
-  $('brun').disabled = true; $('bsp').disabled = true;
 }
 
 /* ---------- 이야기 ---------- */
