@@ -40,6 +40,9 @@ main>section:not([hidden]){animation:tabin .25s ease-out}
 .card.pick:hover{transform:translateY(-2px);border-color:#8a6a4c}
 .card.sel{box-shadow:0 0 0 1px var(--fire),0 4px 14px rgba(255,122,26,.25)}
 #methodPanel{scroll-margin-top:90px}
+#gwrap{overflow-x:auto;border-radius:10px;-webkit-overflow-scrolling:touch}
+#gwrap canvas#grind{max-width:none}
+.zbar{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
 .enhTop{display:flex;gap:16px;flex-wrap:wrap}
 .enhStage{flex:1.4;min-width:280px}.enhCtl{flex:1;min-width:260px;display:flex;flex-direction:column;gap:4px}
 .enhName{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:17px}.enhName b{color:var(--fire)}
@@ -643,7 +646,9 @@ const HELP = {
   cast:'모래틀에 검 가장자리를 대충 그리세요. 손떨림은 다듬어서 쇳물을 부어 줘요. 일부분만 다시 그려 고칠 수도 있고, 지그재그로 그리면 톱니가 생겨요. 너무 떨리게 그리면 기포가 생겨요.',
   hammer:'가장자리를 때리면 그 부분이 얇아지고 검이 길어져요. 가운데를 때리면 넓어지고 짧아져요 (쇠의 양은 그대로). 쇠가 식어 검어지면 불에 다시 넣으세요 — 식은 쇠를 때리면 금이 가요.'};
 
+let fzoom = null, fscroll = null, hitK = 1;
 function rForge(){
+  if (fzoom == null) fzoom = innerWidth < 700 ? 2 : 1;
   const el = $('tab-forge');
   if (!S.forge){
     if (!S.mats[S.selMat]) S.selMat = Object.keys(S.mats).find(k => S.mats[k] > 0) || 'iron';
@@ -701,12 +706,14 @@ function rForge(){
       <h2 style="margin:0">${m.n} — ${TITLE[f.tool]}</h2>
       <div>${tools.map(([k,n]) => `<button data-tool="${k}" class="${f.tool===k?'on':''}">${n}</button>`).join(' ')}</div>
     </div>
-    <p class="dim">${HELP[f.tool]}</p>
+    <details class="fold" style="margin:6px 0"><summary>📖 ${TITLE[f.tool]} 설명서</summary><div class="foldin dim">${HELP[f.tool]}</div></details>
     <div style="margin-bottom:6px">모양 안내: ${Object.entries(GUIDES).map(([k,g]) => `<button data-g="${k}" class="${S.guide===k?'on':''}">${g.n.split(' ')[0]}</button>`).join(' ')}
       <button data-g="none" class="${S.guide==='none'?'on':''}">끄기</button> <span class="dim" id="ghint"></span></div>
     ${f.tool==='parts' ? `<div class="row" style="gap:18px;margin:8px 0">
       <div>끝: ${pk('tip', f.parts.tip)}</div><div>몸통: ${pk('body', f.parts.body)}</div><div>길이: ${pk('len', f.parts.len)}</div></div>` : ''}
-    <canvas id="grind" width="${CW}" height="${CH}" style="cursor:${f.tool==='hammer'?'none':drawing?'crosshair':'default'}"></canvas>
+    <div class="zbar"><span class="dim">🔍 확대</span>${[1,2,3].map(z => `<button data-z="${z}" class="${fzoom===z?'on':''}">${z}배</button>`).join('')}
+      ${fzoom > 1 ? '<span style="margin-left:auto"></span><button id="zl">◀ 손잡이 쪽</button><button id="zr">검 끝 ▶</button>' : ''}</div>
+    <div id="gwrap"><canvas id="grind" width="${CW}" height="${CH}" style="width:${fzoom*100}%;cursor:${f.tool==='hammer'?'none':drawing?'crosshair':'default'}"></canvas></div>
     <div class="row" style="margin-top:8px;align-items:center">
       ${f.tool==='hammer' ? '<button id="heat">🔥 불에 넣기</button> <span id="temp" style="min-width:140px"></span>' : ''}
       ${drawing ? `<button id="sym">위아래 똑같이: ${f.sym===false?'꺼짐':'켜짐'}</button>` : ''}
@@ -747,8 +754,12 @@ function rForge(){
       textPop(`${K.e} ${K.n} 자아가 깃들었다!`, K.col); if (rare) sfx.jackpot(); else sfx.big(); render(); }
   };
   cv = $('grind'); ctx = cv.getContext('2d');
+  const gw = $('gwrap'); if (fscroll == null) fscroll = 1e5; gw.scrollLeft = fscroll; gw.onscroll = () => { fscroll = gw.scrollLeft; };
+  el.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { fzoom = +b.dataset.z; fscroll = 1e5; rForge(); });
+  if ($('zl')) $('zl').onclick = () => gw.scrollTo({left:0, behavior:'smooth'});
+  if ($('zr')) $('zr').onclick = () => gw.scrollTo({left:gw.scrollWidth, behavior:'smooth'});
   const pos = e => { const r = cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*CW/r.width, y:(e.clientY-r.top)*CH/r.height}; };
-  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); const p = pos(e); mouse = p; down(p); };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); hitK = Math.max(1, CW/cv.getBoundingClientRect().width*0.8); const p = pos(e); mouse = p; down(p); };
   cv.onpointermove = e => { mouse = pos(e); move(mouse); };
   cv.onpointerup = cv.onpointercancel = () => { up(); };
   cv.onpointerleave = () => { if (!drag && !stroke) mouse = null; };
@@ -763,8 +774,8 @@ function down(p){
   if (f.tool === 'points'){
     const sg = sgOf(f);
     const tipX = X0 + N*sg + 4;
-    if (Math.hypot(p.x - tipX, p.y - (CY+28)) < 18){ snap(); drag = {len:true}; return; }
-    let best = -1, bd = 20;
+    if (Math.hypot(p.x - tipX, p.y - (CY+28)) < 18*hitK){ snap(); drag = {len:true}; return; }
+    let best = -1, bd = 20*hitK;
     PT_T.forEach((t,k) => { const d = Math.hypot(p.x - (X0 + (t*(N-1)+0.5)*sg), p.y - (CY - f.pts[k]*K)); if (d < bd){ bd = d; best = k; } });
     if (best >= 0){ snap(); drag = {k:best}; }
   } else if (f.tool === 'cast' || f.tool === 'draw'){
@@ -1566,6 +1577,63 @@ function drawHero(c, s){
   if (swing && end !== 'broke') A.trail.push({x: hand.x + Math.cos(arm)*bl, y: hand.y + Math.sin(arm)*bl, l:1});
   c.restore();
 }
+/* 슬라임: 말랑한 젤리 몸 + 빛 반사 + 눈 깜빡임. o = {t, act, u, boss, dead(0~1)} */
+function drawSlime(c, x, y, o){
+  const sc = o.boss ? 1.45 : 1, t = o.t, k = Math.sin(Math.min(o.u ?? 1, 1)*Math.PI);
+  const pz = Math.abs(Math.sin(t*4));                 // 0 = 땅에 닿음 → 납작, 1 = 떠 있음 → 길쭉
+  let sx = 1 + 0.12*(1-pz) - 0.05*pz, sy = 1 - 0.12*(1-pz) + 0.07*pz;
+  if (o.act === 'hit' && o.u < 1){ sx += 0.28*k; sy -= 0.26*k; }
+  if (o.act === 'atk' && o.u < 1){ sx += 0.3*k; sy -= 0.12*k; }
+  if (o.dead != null){ sy *= 1 - o.dead*0.85; sx *= 1 + o.dead*0.7; }
+  const W = 50*sc*sx, H = 74*sc*sy, wob = Math.sin(t*3)*W*0.08;
+  c.save();
+  if (o.dead != null) c.globalAlpha *= 1 - o.dead;
+  // 몸
+  const body = () => { c.beginPath(); c.moveTo(x-W, y-5);
+    c.bezierCurveTo(x-W, y-H*0.62, x-W*0.5, y-H*0.97, x+wob, y-H*1.06);
+    c.bezierCurveTo(x+W*0.45, y-H*0.94, x+W, y-H*0.62, x+W, y-5);
+    c.quadraticCurveTo(x+W, y, x+W-8, y); c.lineTo(x-W+8, y); c.quadraticCurveTo(x-W, y, x-W, y-5); c.closePath(); };
+  const g = c.createRadialGradient(x-W*0.35, y-H*0.72, 2, x, y-H*0.4, W*1.25);
+  g.addColorStop(0, o.boss ? '#d6f7ff' : '#d9ffc2'); g.addColorStop(0.35, o.boss ? '#5cc8ff' : '#62e070');
+  g.addColorStop(0.8, o.boss ? '#2177c9' : '#25a246'); g.addColorStop(1, o.boss ? '#123f7a' : '#0f5e2a');
+  body(); c.fillStyle = g; c.globalAlpha *= 0.95; c.fill(); c.globalAlpha /= 0.95;
+  c.save(); body(); c.clip();
+  // 아래쪽 진한 속살 + 떠오르는 기포
+  c.fillStyle = 'rgba(0,40,20,.22)'; c.beginPath(); c.ellipse(x, y, W*0.95, H*0.32, 0, 0, 7); c.fill();
+  for (let i = 0; i < 4; i++){ const bt = (t*0.35 + i*0.27) % 1, bx = x + Math.sin(i*2.3 + t)*W*0.45, by = y - 6 - bt*H*0.8, br = (2 + i%2*1.5)*sc;
+    c.fillStyle = `rgba(255,255,255,${0.35*(1-bt)})`; c.beginPath(); c.arc(bx, by, br, 0, 7); c.fill(); }
+  // 오른쪽 가장자리 반사광
+  c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 4*sc; c.beginPath(); c.ellipse(x+W*0.1, y-H*0.42, W*0.85, H*0.5, 0, -0.9, 0.5); c.stroke();
+  c.restore();
+  body(); c.strokeStyle = o.boss ? '#0c2f5e' : '#0d4a22'; c.lineWidth = 3*sc; c.stroke();
+  // 윤기
+  c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.ellipse(x-W*0.45, y-H*0.64, W*0.13, H*0.08, -0.7, 0, 7); c.fill();
+  c.beginPath(); c.arc(x-W*0.25, y-H*0.82, 2.6*sc, 0, 7); c.fill();
+  // 얼굴 (왼쪽 = 주인공 쪽을 봄)
+  const ex = x - W*0.1, ey = y - H*0.5, gap = W*0.3, hurt = o.act === 'hit' && o.u < 1, blink = (t % 3.3) < 0.13;
+  c.fillStyle = 'rgba(255,110,140,.35)';
+  c.beginPath(); c.ellipse(ex-gap-W*0.08, ey+H*0.15, W*0.1, H*0.05, 0, 0, 7); c.fill();
+  c.beginPath(); c.ellipse(ex+gap+W*0.06, ey+H*0.15, W*0.1, H*0.05, 0, 0, 7); c.fill();
+  c.strokeStyle = '#0b1f12'; c.fillStyle = '#0b1f12'; c.lineCap = 'round'; c.lineWidth = 3*sc;
+  for (const d of [-1, 1]){ const cx = ex + d*gap;
+    if (hurt){ c.beginPath(); c.moveTo(cx+6*d*sc, ey-6*sc); c.lineTo(cx-6*d*sc, ey); c.lineTo(cx+6*d*sc, ey+6*sc); c.stroke(); }
+    else if (blink || o.dead != null){ c.beginPath(); c.moveTo(cx-6*sc, ey); c.lineTo(cx+6*sc, ey); c.stroke(); }
+    else { c.beginPath(); c.ellipse(cx, ey, W*0.1, H*0.13, 0, 0, 7); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(cx-W*0.035, ey-H*0.05, 2.8*sc, 0, 7); c.fill();
+      c.beginPath(); c.arc(cx+W*0.03, ey+H*0.04, 1.3*sc, 0, 7); c.fill(); c.fillStyle = '#0b1f12'; } }
+  if (o.boss){ c.beginPath(); c.moveTo(ex-gap-9*sc, ey-H*0.2); c.lineTo(ex-gap+8*sc, ey-H*0.13); c.moveTo(ex+gap+9*sc, ey-H*0.2); c.lineTo(ex+gap-8*sc, ey-H*0.13); c.stroke(); }
+  const my = ey + H*0.2;
+  if (o.act === 'atk' && o.u < 1){ c.fillStyle = '#5a0f1e'; c.beginPath(); c.ellipse(ex, my, W*0.12, H*0.09*(0.4+k), 0, 0, 7); c.fill(); }
+  else { c.lineWidth = 2.5*sc; c.beginPath(); c.arc(ex, my - 4*sc, 6*sc, 0.2*Math.PI, 0.8*Math.PI); c.stroke(); }
+  // 왕관
+  if (o.boss){ const cy = y - H*1.0, cw = 26*sc;
+    c.fillStyle = '#ffd34a'; c.strokeStyle = '#8a5a00'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x+wob-cw, cy); c.lineTo(x+wob-cw, cy-20*sc*0.8); c.lineTo(x+wob-cw*0.5, cy-10); c.lineTo(x+wob, cy-26*sc*0.8);
+    c.lineTo(x+wob+cw*0.5, cy-10); c.lineTo(x+wob+cw, cy-20*sc*0.8); c.lineTo(x+wob+cw, cy); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#ff4d6d'; c.beginPath(); c.arc(x+wob, cy-7, 3.5, 0, 7); c.fill();
+    c.fillStyle = '#5ad0ff'; c.beginPath(); c.arc(x+wob-cw*0.6, cy-6, 2.5, 0, 7); c.arc(x+wob+cw*0.6, cy-6, 2.5, 0, 7); c.fill(); }
+  c.restore();
+}
 function drawMonster(c){
   const m = A.m, mon = A.mon; if (!mon) return;
   const dur = {hit:0.25, atk:0.35, dodge:0.3}[m.act] || 1, u = clamp(m.t/dur, 0, 1);
@@ -1578,7 +1646,8 @@ function drawMonster(c){
   if (battle && battle.stuck > 0) x += (Math.random()-0.5)*5;
   c.save(); c.globalAlpha = alpha; c.font = `${mon.boss?120:86}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'bottom';
   if (flash) c.filter = 'brightness(2.6)';
-  c.fillText(mon.e, x, y);
+  if (mon.e === '🟢') drawSlime(c, x, y, {t:A.time, act:m.act, u, boss:mon.boss});
+  else c.fillText(mon.e, x, y);
   c.restore();
   // 그림자
   c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(A.mx, GY+4, mon.boss?55:40, 7, 0, 0, 7); c.fill();
@@ -1593,6 +1662,7 @@ function drawArena(dt){
   // 쓰러지는 적
   if (A.dead){ const d = A.dead; d.t += dt; const u = d.t/0.7;
     if (u >= 1) A.dead = null;
+    else if (d.e === '🟢') drawSlime(c, d.x, GY+8, {t:A.time, boss:d.boss, dead:u});
     else { c.save(); c.globalAlpha = 1-u; c.translate(d.x, GY+8); c.rotate(u*1.3); c.font = `${d.boss?120:86}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(d.e, 0, 0); c.restore(); } }
   drawMonster(c);
   c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(PX, GY+4, 34, 6, 0, 0, 7); c.fill();
