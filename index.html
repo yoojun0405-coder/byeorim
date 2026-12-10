@@ -40,6 +40,19 @@ main>section:not([hidden]){animation:tabin .25s ease-out}
 .card.pick:hover{transform:translateY(-2px);border-color:#8a6a4c}
 .card.sel{box-shadow:0 0 0 1px var(--fire),0 4px 14px rgba(255,122,26,.25)}
 #methodPanel{scroll-margin-top:90px}
+.enhTop{display:flex;gap:16px;flex-wrap:wrap}
+.enhStage{flex:1.4;min-width:280px}.enhCtl{flex:1;min-width:260px;display:flex;flex-direction:column;gap:4px}
+.enhName{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:17px}.enhName b{color:var(--fire)}
+.enhNums{display:flex;gap:22px}.enhNums .rate{line-height:1.1}
+.enhBtns{display:flex;gap:8px;margin:4px 0}.enhBtns button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.enhBtns small{font-size:11px;font-weight:normal;opacity:.8}
+#doEnh{flex:1.4;font-size:19px}
+details.fold{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.fold summary{cursor:pointer;padding:11px 14px;font-weight:bold;color:var(--txt);list-style:none}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::after{content:'펼치기 ▾';float:right;font-size:12px;color:var(--dim);font-weight:normal}
+details.fold[open] summary::after{content:'접기 ▴'}
+.foldin{padding:0 14px 12px}
 .flash{animation:flash 1.2s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--fire),0 0 26px rgba(255,138,61,.7)}100%{box-shadow:0 0 0 0 transparent}}
 @media (max-width:700px){
@@ -54,6 +67,10 @@ main>section:not([hidden]){animation:tabin .25s ease-out}
   #tabbar b{font-size:12px;letter-spacing:0}
   #tabbar small{font-size:10px}
   #methodPanel{scroll-margin-top:10px}
+  .enhTop{gap:8px;padding:10px}
+  .enhStage,.enhCtl{min-width:100%}
+  .enhNums .rate{font-size:24px}
+  .chip{padding:2px 8px}
 }
 button{background:#3a2f27;color:var(--txt);border:1px solid #5a4a3c;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
 button:hover:not(:disabled){background:#4a3c31}
@@ -1259,43 +1276,51 @@ function drawEnh(c, dt){
 /* ---------- 강화 ---------- */
 let enhLog = [];
 const pct = x => (x*100 < 1 && x > 0 ? (x*100).toFixed(1) : Math.round(x*100)) + '%';
+let enhOpen = {};
 function rEnh(){
   const el = $('tab-enh'), s = cur();
   if (!s){ el.innerHTML = `<div class="panel">들고 있는 검이 없어요. 대장간에서 먼저 만들어 주세요.${enhLog.length ? '<div class="log" style="margin-top:10px;height:130px">'+enhLog.join('<br>')+'</div>' : ''}</div>`; return; }
   const left = maxTries(s) - s.tries, od = left ? enhOdds(s) : null;
   const rc = reforgeCost(s), rm = s.mat || 'iron', canRe = needsReforge(s) && S.gold >= rc && (S.mats[rm]||0) >= 1;
-  let oddsHTML = '';
+  let oddsHTML = '', sturdyHTML = '';
   if (od){
     const R = od.rate/100, F = 1 - R;
     const rows = [['초대박', R*od.jack, 'rainbow'], ['대박', R*od.big, '#ffd75e'], ['중박', R*(1-od.jack-od.big), '#ffe9a8'],
       ['실패', F*(1-od.destroy-od.disaster-od.crack), '#9a9a9a'], ['금 감', F*od.crack, '#ff8080'], ['개망함', F*od.disaster, '#ff4d4d'], ['파괴', F*od.destroy, '#c00000']];
     const sturdy = od.F < 0.15 ? ['아주 튼튼함', 'var(--good)'] : od.F < 0.35 ? ['보통', '#cfd8e3'] : od.F < 0.6 ? ['위태로움', '#ffb27a'] : ['아슬아슬!', 'var(--bad)'];
-    oddsHTML = `<p style="margin:6px 0">이 검의 튼튼함: <b style="color:${sturdy[1]}">${sturdy[0]}</b> <span class="dim">(얇거나 뾰족하거나 금 간 검은 부서지기 쉬워요)</span></p>
-      <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0">${rows.map(r => `<i title="${r[0]}" style="flex:${Math.max(r[1],0.0001)};background:${r[2]==='rainbow'?'linear-gradient(90deg,#ff5a5a,#fff04a,#5ad0ff,#ff7ae0)':r[2]}"></i>`).join('')}</div>
+    sturdyHTML = `<span class="chip">튼튼함 <b style="color:${sturdy[1]}">${sturdy[0]}</b></span>`;
+    oddsHTML = `<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px">${rows.map(r => `<i title="${r[0]}" style="flex:${Math.max(r[1],0.0001)};background:${r[2]==='rainbow'?'linear-gradient(90deg,#ff5a5a,#fff04a,#5ad0ff,#ff7ae0)':r[2]}"></i>`).join('')}</div>
       <div class="mini" style="display:grid;grid-template-columns:repeat(4,auto);gap:2px 12px">${rows.map(r => `<span><b style="color:${r[2]==='rainbow'?'#ffd75e':r[2]}">${r[0]}</b> ${pct(r[1])}</span>`).join('')}</div>`;
   }
-  el.innerHTML = `<div class="row">
-    <div class="panel col" style="flex:1.4"><h2>${s.name}</h2><canvas id="ecv" width="${ECW}" height="${ECH}" style="width:100%;border-radius:10px;display:block"></canvas>
-      <div style="margin-top:8px">${optTags(s)}</div><div style="margin-top:8px">${statsHTML(s)}</div></div>
-    <div class="panel col"><h2>강화</h2>
-      <p>남은 기회: <b>${left}</b> / ${maxTries(s)} <span class="dim">(기본 10번 + 실전 단련 ${s.extra||0}/${EXTRA_MAX} — 우두머리를 잡을 때마다 +1)</span></p>
-      <p style="margin-bottom:0">다음 성공 확률</p><div class="rate">${od ? Math.round(od.rate)+'%' : '끝'}</div>${od && od.mood ? `<p style="margin:2px 0;color:${od.mood>0?'#8fe88f':'#ff7070'}">🎭 변덕스러운 자아가 ${od.mood>0?'기분이 좋아요 (확률 ↑)':'심술 났어요 (확률 ↓)'}</p>` : ''}
-      ${od ? `<p style="margin:4px 0;color:#ffd75e">확률이 낮을수록 성공하면 더 세게: ${od.bonus ? `효과 <b>+${od.bonus}단계</b> 보너스 · ` : ''}초대박 <b>×${(1+3*od.risk).toFixed(1)}</b> · 대박 <b>×${(1+2*od.risk).toFixed(1)}</b></p>` : ''}
+  const det = (k, title, body) => `<details class="fold" data-k="${k}" ${enhOpen[k]?'open':''}><summary>${title}</summary><div class="foldin">${body}</div></details>`;
+  el.innerHTML = `<div class="panel enhTop">
+    <div class="enhStage"><div class="enhName"><b>${s.name}</b> <span style="color:${appraise(s).g[2]}">${appraise(s).v.toLocaleString()}냥</span></div>
+      <canvas id="ecv" width="${ECW}" height="${ECH}" style="width:100%;border-radius:10px;display:block"></canvas>
+      <div style="margin-top:6px">${optTags(s)}</div></div>
+    <div class="enhCtl">
+      <div class="enhNums"><div><span class="dim">성공 확률</span><div class="rate">${od ? Math.round(od.rate)+'%' : '끝'}</div></div>
+        <div><span class="dim">남은 기회</span><div class="rate" style="color:var(--txt)">${left}<small class="dim" style="font-size:15px">/${maxTries(s)}</small></div></div></div>
+      ${od && od.mood ? `<div style="color:${od.mood>0?'#8fe88f':'#ff7070'}">🎭 자아가 ${od.mood>0?'기분 좋음 ↑':'심술 남 ↓'}</div>` : ''}
+      ${od && od.bonus ? `<div style="color:#ffd75e">성공하면 효과 +${od.bonus}단계 보너스</div>` : ''}
       ${oddsHTML}
-      <p class="dim">성공하면 효과가 <b>무작위</b>로 붙어요. 뒤로 갈수록 성공은 어렵지만 한 번 붙으면 훨씬 세게 붙어요. 대박은 2단계, 초대박은 좋은 효과 + 아주 드문 <b>원소 속성</b>까지!<br>
-      실패하면 금이 가거나, 붙은 효과가 날아가거나(개망함), 최악엔 검이 <span style="color:var(--bad)">부서져요</span>. 뒤로 갈수록 초대박도 파괴도 늘어나요.</p>
-      <button class="big on" id="doEnh" ${left?'':'disabled'}>망치질!</button>
-      <button class="big" id="doRe" ${canRe?'':'disabled'} title="금·기포·닳은 것을 고쳐요. 붙은 효과 하나가 40% 확률로 1단계 약해져요">다시 벼리기</button>
-      <p class="mini">다시 벼리기: ${rc.toLocaleString()}냥 + ${MATS[rm].n} 1개 → 금·기포·닳은 것을 고쳐 튼튼하게. 대신 40% 확률로 붙은 효과 하나가 1단계 약해져요.
-      ${needsReforge(s) ? '' : '<br>지금은 고칠 곳이 없어요.'}${needsReforge(s) && (S.mats[rm]||0) < 1 ? `<br><span style="color:var(--bad)">${MATS[rm].n}이(가) 없어요 (상점에서 사세요)</span>` : ''}</p>
-      <div class="log" id="elog" style="margin-top:10px;height:130px">${enhLog.join('<br>')}</div>
+      <div class="enhBtns"><button class="big on" id="doEnh" ${left?'':'disabled'}>🔨 망치질!</button>
+        <button class="big" id="doRe" ${canRe?'':'disabled'}>다시 벼리기<small>${rc.toLocaleString()}냥 + ${MATS[rm].n} 1</small></button></div>
+      <div>${sturdyHTML}${!needsReforge(s) ? '' : (S.mats[rm]||0) < 1 ? `<span class="chip" style="color:var(--bad)">${MATS[rm].n} 없음</span>` : '<span class="chip" style="color:#9fd8ff">금 간 곳 있음 → 다시 벼리기 가능</span>'}</div>
+      <div class="log" id="elog" style="margin-top:8px;height:92px">${enhLog.join('<br>') || '<span class="dim">망치질 기록이 여기 남아요</span>'}</div>
     </div></div>
-    <div class="panel"><h2>원소 속성 (초대박에서만, 아주 드묾)</h2><div class="cards">${Object.values(ELEMS).map(o =>
-      `<div class="card"><b style="color:${o.col}">${o.e} ${o.n}</b><p class="dim">${o.d}</p></div>`).join('')}</div></div>
-    <div class="panel"><h2>자아 도감</h2><p class="dim">검을 다 만들면 자아가 깃들지 정해져요. 전통 단조 100% · 다마스쿠스 60% · 주조 15% · 프레스 5%, 좋은 재료일수록 더 잘 깃들어요. 성격은 <b>검 모양</b>이 정해요.</p>
-      <div class="cards">${Object.values(EGO_KINDS).map(k => `<div class="card"><b style="color:${k.col}">${k.e} ${k.n}</b><p class="dim">모양: ${k.why}<br>${k.eff}</p></div>`).join('')}</div></div>
-    <div class="panel"><h2>효과 도감</h2><div class="cards">${Object.values(OPTS).map(o =>
-      `<div class="card"><b>${o.n}</b> <span class="tag ${o.all?'all':'sit'}">${o.all?'어디서나':'상황따라'}</span><p class="dim">${o.d}</p></div>`).join('')}</div></div>`;
+    ${det('stat', '📊 검 능력치', statsHTML(s))}
+    ${det('help', '📖 강화 설명서', `<p>남은 기회: 기본 10번 + 실전 단련 ${s.extra||0}/${EXTRA_MAX} — 모험에서 우두머리를 잡을 때마다 +1</p>
+      ${od ? `<p style="color:#ffd75e">확률이 낮을수록 성공하면 더 세게: ${od.bonus ? `효과 +${od.bonus}단계 보너스 · ` : ''}초대박 ×${(1+3*od.risk).toFixed(1)} · 대박 ×${(1+2*od.risk).toFixed(1)}</p>` : ''}
+      <p>성공하면 효과가 <b>무작위</b>로 붙어요. 뒤로 갈수록 성공은 어렵지만 한 번 붙으면 훨씬 세게 붙어요. 대박은 2단계, 초대박은 좋은 효과 + 아주 드문 <b>원소 속성</b>까지!</p>
+      <p>실패하면 금이 가거나, 붙은 효과가 날아가거나(개망함), 최악엔 검이 <span style="color:var(--bad)">부서져요</span>. 뒤로 갈수록 초대박도 파괴도 늘어나요. 얇거나 뾰족하거나 금 간 검은 부서지기 쉬워요.</p>
+      <p>다시 벼리기: 돈 + 같은 재료 1개 → 금·기포·닳은 것을 고쳐 튼튼하게. 대신 40% 확률로 붙은 효과 하나가 1단계 약해져요.</p>`)}
+    ${det('elem', '🔥 원소 속성 도감 (초대박에서만)', `<div class="cards">${Object.values(ELEMS).map(o =>
+      `<div class="card"><b style="color:${o.col}">${o.e} ${o.n}</b><p class="dim">${o.d}</p></div>`).join('')}</div>`)}
+    ${det('ego', '🎭 자아 도감', `<p class="dim">검을 다 만들면 자아가 깃들지 정해져요. 전통 단조 100% · 다마스쿠스 60% · 주조 15% · 프레스 5%, 좋은 재료일수록 더 잘 깃들어요. 성격은 <b>검 모양</b>이 정해요.</p>
+      <div class="cards">${Object.values(EGO_KINDS).map(k => `<div class="card"><b style="color:${k.col}">${k.e} ${k.n}</b><p class="dim">모양: ${k.why}<br>${k.eff}</p></div>`).join('')}</div>`)}
+    ${det('opt', '📜 효과 도감', `<div class="cards">${Object.values(OPTS).map(o =>
+      `<div class="card"><b>${o.n}</b> <span class="tag ${o.all?'all':'sit'}">${o.all?'어디서나':'상황따라'}</span><p class="dim">${o.d}</p></div>`).join('')}</div>`)}`;
+  el.querySelectorAll('details.fold').forEach(d => d.ontoggle = () => { enhOpen[d.dataset.k] = d.open; });
   enhStage(s);
   $('doRe').onclick = () => {
     if (E.seq || !canRe) return;
